@@ -89,16 +89,29 @@ def export_fonts(out: Path) -> int:
     return len(meta)
 
 
-BLIND_PROTOCOL = "v2: 20 текстовых + 10 декоративных пар; порог 0.5 и gaussian σ=0.6 у обеих букв"
+BLIND_PROTOCOL = "v3: 20 текстовых + 10 декоративных пар; порог 0.5 + тонкие линии от 0.3 (цепочки ≥ 3 px), gaussian σ=0.6"
 SHARPEN_K = 8.0  # плавная бинаризация выхода генератора; k выбран на val (reports/sharpen_val.json)
 TEXT_CATEGORIES = {"SERIF", "SANS_SERIF", "MONOSPACE"}
 
 
-def render_blind(ink: np.ndarray, sigma: float = 0.6) -> np.ndarray:
-    """Порог 0.5 и гауссово сглаживание с одинаковой σ — одинаковые края у настоящей и сгенерированной буквы."""
-    from scipy.ndimage import gaussian_filter
+def render_blind(ink: np.ndarray, sigma: float = 0.6, hair: float = 0.3, min_len: int = 3) -> np.ndarray:
+    """Одинаковая отрисовка обеих букв пары: порог 0.5, плюс тонкие линии — пиксели ярче hair, светлее
+    соседей с обеих сторон поперёк линии (волосяные засечки и перекладины, которые порог стёр бы), только
+    цепочки длиной ≥ min_len (короткие обрывки — рябь размытого выхода модели, а не линии); затем гауссово
+    сглаживание с одинаковой σ."""
+    from scipy.ndimage import gaussian_filter, label
 
-    return gaussian_filter((ink >= 0.5).astype(np.float32), sigma)
+    p = np.pad(ink, 1)
+    up, down, left, right = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
+    faint = (ink >= hair) & (ink < 0.5)
+    ridge = faint & ((((ink > up) & (ink >= down)) | ((ink >= up) & (ink > down)))
+                     | (((ink > left) & (ink >= right)) | ((ink >= left) & (ink > right))))
+    lab, n = label(ridge, structure=np.ones((3, 3)))
+    if n:
+        keep = np.bincount(lab.ravel()) >= min_len
+        keep[0] = False
+        ridge = keep[lab]
+    return gaussian_filter(((ink >= 0.5) | ridge).astype(np.float32), sigma)
 
 
 def export_blind(ckpt: Path, out: Path, n_text: int = 20, n_deco: int = 10, seed: int = 0) -> int:
@@ -141,7 +154,7 @@ def export_blind(ckpt: Path, out: Path, n_text: int = 20, n_deco: int = 10, seed
         for p in pairs:
             r = torch.from_numpy(images[p["f"], ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
             g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [p["c"]])[0, 0, 0].numpy()
-            # одинаковая отрисовка обеих букв: порог 0.5 и одинаковое лёгкое сглаживание краёв —
+            # одинаковая отрисовка обеих букв: порог 0.5 с сохранением тонких линий и одинаковое сглаживание —
             # сравнивается форма, а не резкость (размытость модели иначе выдаёт подделку)
             g = render_blind(g / max(float(g.max()), 1e-6))
             real_ink = render_blind(images[p["f"], p["c"]].astype(np.float32) / 255)
