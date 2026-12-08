@@ -16,13 +16,6 @@ web/dist/
 experiments/__pycache__/
 *.egg-info/
 
-# промежуточные результаты — до финальных прогонов
-reports/figures/cvae_base_*
-reports/figures/interp_*
-reports/figures/dae_*
-reports/interpolation_*.json
-reports/dae_results.json
 web/public/assets/
 web/public/ort/
 reports/metrics_glyphs.csv
-reports/REPORT.md
