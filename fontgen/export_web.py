@@ -88,6 +88,52 @@ def export_fonts(out: Path) -> int:
     return len(meta)
 
 
+def export_blind(ckpt: Path, out: Path, n: int = 30, seed: int = 0) -> int:
+    """Слепой тест: n пар «настоящая / сгенерированная» кириллическая буква тестовых шрифтов (образцы A H O R S).
+    Половина пар — уникальные кириллические буквы, половина — остальные кириллические. Сторона — случайная."""
+    import base64
+    import io
+
+    from fontgen.data.charsets import CYRILLIC_IDS, UNIQUE_CYR_IDS
+
+    ck = load_checkpoint(ckpt)
+    m = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False)).eval()
+    m.load_state_dict(ck["state_dict"])
+    images, mask, df = load_arrays()
+    t = df[(df.split == "test") & ~df.is_extra.astype(bool) & df.has_cyrillic]
+    t = t[mask[np.ix_(t.font_id, ids(EVAL_REFS))].all(1)]
+    rng = np.random.default_rng(seed)
+    other = [c for c in CYRILLIC_IDS if c not in UNIQUE_CYR_IDS]
+    pairs = []
+    for k in range(n):
+        pool = UNIQUE_CYR_IDS if k < n // 2 else other
+        while True:
+            f, c = int(rng.choice(t.font_id)), int(rng.choice(pool))
+            if mask[f, c] and (f, c) not in {(p["f"], p["c"]) for p in pairs}:
+                break
+        pairs.append({"f": f, "c": c})
+
+    def b64(a):
+        buf = io.BytesIO()
+        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(buf, format="PNG")
+        return base64.b64encode(buf.getvalue()).decode()
+
+    rows = []
+    with torch.no_grad():
+        for p in pairs:
+            r = torch.from_numpy(images[p["f"], ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
+            g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [p["c"]])[0, 0, 0].numpy()
+            g[g < 0.04] = 0.0  # фон сигмоиды ≈ 0.01 — иначе подделку выдаёт серый квадрат, а не форма буквы
+            fake, real = b64(255 * (1 - g)), b64(255 - images[p["f"], p["c"]])
+            fake_left = bool(rng.random() < 0.5)
+            rows.append({"char": CHARSET[p["c"]], "unique": p["c"] in UNIQUE_CYR_IDS,
+                         "left": fake if fake_left else real, "right": real if fake_left else fake,
+                         "fake": "left" if fake_left else "right"})
+    rng.shuffle(rows)
+    (out / "blind.json").write_text(json.dumps({"version": 1, "pairs": rows}, ensure_ascii=False), encoding="utf-8")
+    return len(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None)
@@ -99,6 +145,7 @@ def main() -> None:
                                                if p.exists())
     info = export_models(ckpt.resolve(), out)
     info["fonts"] = export_fonts(out)
+    info["blind_pairs"] = export_blind(ckpt.resolve(), out)
     (out / "glyph_stats.json").write_text(json.dumps(glyph_stats()), encoding="utf-8")
     (out / "model.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(info, ensure_ascii=False))

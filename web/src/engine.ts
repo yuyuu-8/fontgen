@@ -80,7 +80,8 @@ function inkToUrl(ink: ArrayLike<number>, w = 64, h = 64): string {
   const ctx = c.getContext("2d")!;
   const im = ctx.createImageData(w, h);
   for (let i = 0; i < w * h; i++) {
-    const v = Math.round(255 * (1 - Math.min(1, Math.max(0, ink[i]))));
+    const s = ink[i] < 0.04 ? 0 : ink[i]; // фон сигмоиды ≈ 0.01 — делаем чисто белым
+    const v = Math.round(255 * (1 - Math.min(1, Math.max(0, s))));
     im.data.set([v, v, v, 255], 4 * i);
   }
   ctx.putImageData(im, 0, 0);
