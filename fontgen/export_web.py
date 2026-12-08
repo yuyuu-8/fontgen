@@ -97,7 +97,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     ckpt = Path(a.model) if a.model else next(p for p in (CKPT_ROOT / "vaegan" / "best.pt", CKPT_ROOT / "cvae_base" / "best.pt")
                                                if p.exists())
-    info = export_models(ckpt, out)
+    info = export_models(ckpt.resolve(), out)
     info["fonts"] = export_fonts(out)
     (out / "glyph_stats.json").write_text(json.dumps(glyph_stats()), encoding="utf-8")
     (out / "model.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
