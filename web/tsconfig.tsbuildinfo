@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx"],"version":"5.8.3"}
+{"root":["./src/app.tsx","./src/engine.ts","./src/main.tsx","./src/preprocess.ts","./src/vite-env.d.ts"],"version":"5.8.3"}

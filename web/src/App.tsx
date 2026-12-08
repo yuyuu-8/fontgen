@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, png, type Font, type Glyphs, type Target } from "./api";
+import { api, loadModels, png, type Font, type Glyphs, type Target } from "./engine";
 
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CYRILLIC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯІЎ";
@@ -25,6 +25,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+
+  const [status, setStatus] = useState<string>("");
+  useEffect(() => {
+    loadModels(setStatus).catch((e) => setError(`Модель не загрузилась: ${(e as Error).message}`));
+  }, []);
 
   useEffect(() => {
     api.fonts().then((f) => { setFonts(f); setFontId(f.find((x) => x.has_cyrillic)?.id ?? f[0]?.id ?? null); }).catch((e) => setError(e.message));
@@ -73,7 +78,7 @@ export default function App() {
     <div className="page">
       <header>
         <h1>Генерация кириллицы по нескольким буквам шрифта</h1>
-        <p className="lead">Модель смотрит на 1–5 букв шрифта, сжимает их стиль в вектор и рисует остальные буквы. Результат — черновик для дизайнера, а не готовый файл шрифта.</p>
+        <p className="lead">Модель смотрит на 1–5 букв шрифта, сжимает их стиль в вектор и рисует остальные буквы. Всё считается прямо в браузере — на компьютере и на телефоне. Результат — черновик для дизайнера, а не готовый файл шрифта.</p>
       </header>
 
       <section className="panel controls">
@@ -89,7 +94,7 @@ export default function App() {
               {shown.map((f) => (
                 <li key={f.id}>
                   <button className={f.id === fontId ? "sel" : ""} onClick={() => setFontId(f.id)}>
-                    <img src={png(f.preview)} alt="" />
+                    <span className="pv" style={{ backgroundImage: `url(${f.preview})` }} aria-hidden />
                     <span>{f.name}<small>{CATEGORY[f.category] ?? f.category}{f.has_cyrillic ? " · есть кириллица" : ""}</small></span>
                   </button>
                 </li>
@@ -111,6 +116,7 @@ export default function App() {
           </label>
           <button className="primary" disabled={busy} onClick={generate}>{busy ? "Генерация…" : "Сгенерировать"}</button>
         </div>
+        {status && <p className="hint" role="status">{status}</p>}
         {error && <p className="error" role="alert">{error}</p>}
       </section>
 

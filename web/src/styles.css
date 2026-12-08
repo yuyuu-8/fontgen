@@ -55,3 +55,4 @@ figure img, .real { width: 100%; aspect-ratio: 1; background: #fff; border-radiu
 .interp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .interp img { width: 80px; height: 80px; background: #fff; border-radius: 6px; }
 @media (max-width: 600px) { .grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } }
+.font-list .pv { flex: none; width: 56px; height: 28px; background-color: #fff; background-repeat: no-repeat; background-size: 1708px 28px; border-radius: 4px; }

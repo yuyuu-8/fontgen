@@ -46,7 +46,7 @@ class Generator(Protocol):
 
 # --- судья -------------------------------------------------------------------------------------
 class GlyphJudge:
-    def __init__(self, char_ckpt: str | Path = CKPT_ROOT / "judge_char_cnn" / "best.pt",
+    def __init__(self, char_ckpt: str | Path = CKPT_ROOT / "judge_char" / "best.pt",
                  style_ckpt: str | Path | None = CKPT_ROOT / "judge_style_lat" / "best.pt",
                  style_cyr_ckpt: str | Path | None = CKPT_ROOT / "judge_style_cyr" / "best.pt",
                  device: str | None = None):
