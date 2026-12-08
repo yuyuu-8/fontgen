@@ -120,7 +120,11 @@ class ZipReq(BaseModel):
 @app.get("/api/health")
 def health():
     s = state()
-    return {"ok": True, "model": str(s.model_path.relative_to(CKPT_ROOT)), "fonts": len(s.fonts)}
+    try:
+        model = str(s.model_path.relative_to(CKPT_ROOT))
+    except ValueError:
+        model = s.model_path.name
+    return {"ok": True, "model": model, "fonts": len(s.fonts)}
 
 
 @app.get("/api/fonts")
@@ -143,8 +147,8 @@ def generate_from_font(req: FromFont):
     s = state()
     s.font(req.font_id)
     refs = "".join(dict.fromkeys(req.refs.upper()))
-    if not (1 <= len(refs) <= 5) or any(c not in CHAR_ID for c in refs):
-        raise HTTPException(422, "образцы: 1–5 символов из набора")
+    if not (1 <= len(refs) <= 5) or any(c not in LATIN for c in refs):
+        raise HTTPException(422, "образцы: 1–5 латинских заглавных букв")
     if any(not s.mask[req.font_id, CHAR_ID[c]] for c in refs):
         raise HTTPException(422, "в шрифте нет одной из букв-образцов")
     cids = [CHAR_ID[c] for c in refs]
@@ -205,7 +209,13 @@ def _render_line(glyphs: dict[str, str], text: str, height: int) -> Image.Image:
             continue
         if ch not in glyphs:
             raise HTTPException(422, f"нет глифа для «{ch}»")
-        a = 1.0 - np.asarray(decode_image(glyphs[ch]), np.float32) / 255.0  # 1 — штрих
+        try:
+            img = decode_image(glyphs[ch])
+        except Exception as e:  # noqa: BLE001 — битый base64 или не изображение
+            raise HTTPException(422, f"глиф «{ch}» не читается как изображение") from e
+        if img.height != 64:
+            img = img.resize((max(1, round(img.width * 64 / img.height)), 64), Image.Resampling.LANCZOS)
+        a = 1.0 - np.asarray(img, np.float32) / 255.0  # 1 — штрих
         cols = np.nonzero(a.max(0) > 0.1)[0]
         a = a[:, max(0, cols.min() - 2):cols.max() + 3] if len(cols) else a[:, :16]
         cells.append(a)
@@ -227,7 +237,12 @@ def zip_glyphs(req: ZipReq):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for ch, b64 in req.glyphs.items():
-            name = f"U+{ord(ch):04X}_{ch}.png"
-            z.writestr(name, base64.b64decode(b64.split(",", 1)[-1]))
+            if len(ch) != 1:
+                raise HTTPException(422, "ключ словаря глифов — ровно один символ")
+            try:
+                data = base64.b64decode(b64.split(",", 1)[-1], validate=True)
+            except ValueError as e:
+                raise HTTPException(422, f"глиф «{ch}»: некорректный base64") from e
+            z.writestr(f"U+{ord(ch):04X}_{ch}.png", data)
     return Response(buf.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="glyphs.zip"'})

@@ -29,7 +29,8 @@ from fontgen.viz import save_fig  # noqa: E402
 
 REPORTS = PROJECT_ROOT / "reports"
 NAMES_RU = {"copy_twin": "копия двойника", "nearest_font": "ближайший шрифт", "cvae_base": "условный VAE",
-            "vaegan": "VAE-GAN", "rbm": "RBM", "stroke_lstm": "LSTM (штрихи)", "cvae_inject": "условный VAE + символ"}
+            "vaegan": "VAE-GAN", "rbm": "RBM", "stroke_lstm_base": "LSTM по штрихам",
+            "stroke_lstm_style": "LSTM по штрихам + z", "cvae_inject": "условный VAE + символ"}
 
 
 def load_generator(name: str, device):
@@ -41,10 +42,10 @@ def load_generator(name: str, device):
         from fontgen.models.rbm import RBMGenerator
 
         return RBMGenerator.load(CKPT_ROOT / "rbm_all" / "best.pt")
-    if name == "stroke_lstm":
+    if name.startswith("stroke_lstm_"):  # stroke_lstm_base, stroke_lstm_style
         from fontgen.models.lstm_strokes import StrokeLSTMGenerator
 
-        return StrokeLSTMGenerator.load(CKPT_ROOT / "stroke_lstm" / "best.pt")
+        return StrokeLSTMGenerator.load(CKPT_ROOT / "stroke_lstm" / name.removeprefix("stroke_lstm_") / "best.pt")
     ck = load_checkpoint(CKPT_ROOT / name / "best.pt")
     m = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False))
     m.load_state_dict(ck["state_dict"])
@@ -103,7 +104,7 @@ def per_letter(glyphs: pd.DataFrame, model: str) -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*", default=["copy_twin", "nearest_font", "cvae_base", "vaegan", "rbm",
-                                                     "stroke_lstm"])
+                                                     "stroke_lstm_base", "stroke_lstm_style"])
     ap.add_argument("--ks", nargs="*", type=int, default=[1, 3, 5])
     ap.add_argument("--n-boot", type=int, default=1000)
     a = ap.parse_args()

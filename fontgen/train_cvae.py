@@ -109,7 +109,11 @@ def run(cfg: dict) -> dict:
         model.load_state_dict(ck["state_dict"])
         opt.load_state_dict(ck["optimizer"])
         start_ep, best, best_ep = ck["epoch"] + 1, ck.get("best", best), ck.get("best_epoch", 0)
+        if ck.get("finished"):
+            log.info("обучение %s уже завершено (эпоха %d) — пропуск", name, ck["epoch"])
+            return json.loads((ckpt_dir / "result.json").read_text(encoding="utf-8"))
         csv.rows = [r for r in csv.rows if int(r["epoch"]) < start_ep]
+        seed_everything(cfg["seed"] * 1000 + start_ep)  # иначе эпизоды повторяются с начала
         log.info("продолжение с эпохи %d (лучшая val %.3f на эпохе %d)", start_ep, best, best_ep)
     else:
         csv.rows = []
@@ -124,6 +128,7 @@ def run(cfg: dict) -> dict:
 
     total_steps = cfg["epochs"] * cfg["steps_per_epoch"]
     anneal = cfg["kl_anneal_epochs"] * cfg["steps_per_epoch"]
+    ep = start_ep - 1
     for ep in range(start_ep, cfg["epochs"] + 1):
         model.train()
         t0 = time.time()
@@ -146,7 +151,7 @@ def run(cfg: dict) -> dict:
         log.info("эпоха %d/%d β=%.2f: train loss %.2f recon %.2f KL %.1f | val recon %.2f KL %.1f ELBO/T %.2f | "
                  "активных z %d | %.0f с", ep, cfg["epochs"], beta, sums[0] / n, sums[1] / n, sums[2] / n, v_recon,
                  v_kl, v_loss, active, time.time() - t0)
-        # ранняя остановка по val только после окончания отжига (до него ELBO несопоставима)
+        # ранняя остановка по val — только после окончания KL-отжига (до него ELBO несопоставима)
         improved = v_loss < best
         if improved:
             best, best_ep = v_loss, ep
@@ -158,6 +163,9 @@ def run(cfg: dict) -> dict:
         if ep > cfg["kl_anneal_epochs"] and ep - best_ep >= cfg["patience"]:
             log.info("ранняя остановка: нет улучшения val %d эпох", cfg["patience"])
             break
+    last = load_checkpoint(ckpt_dir / "last.pt")
+    last["finished"] = True
+    torch.save(last, ckpt_dir / "last.pt")
     res = {"name": name, "best_epoch": best_ep, "best_val_elbo_per_target": best, "epochs_run": ep,
            "steps": ep * cfg["steps_per_epoch"], "params": count_params(model)}
     (ckpt_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")

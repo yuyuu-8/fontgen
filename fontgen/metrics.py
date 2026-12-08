@@ -140,6 +140,8 @@ def evaluate_generation(gen: Generator, judge: GlyphJudge, root: str | Path = DE
     Строки: model, scenario, K, subset, metric, value, ci_low, ci_high, n_fonts, n_glyphs.
     """
     device = get_device(device)
+    if hasattr(gen, "eval"):
+        gen.eval()  # BatchNorm/Dropout — в режиме вывода
     images, mask, df = load_arrays(str(root))
     df = df[(df.split == split) & (~df.get("is_extra", pd.Series(False, index=df.index)).astype(bool))]
     rows, glyph_rows = [], []
@@ -149,7 +151,8 @@ def evaluate_generation(gen: Generator, judge: GlyphJudge, root: str | Path = DE
             ref_ids = ids(refs[:k])
             sub = df[df.has_cyrillic.astype(bool)] if sc.cyrillic_only else df
             fonts = sub.font_id.to_numpy()
-            fonts = fonts[mask[np.ix_(fonts, ref_ids)].all(1)]
+            # один и тот же набор шрифтов при любом K: у каждого есть все буквы-образцы (A H O R S)
+            fonts = fonts[mask[np.ix_(fonts, ids(refs))].all(1)]
             if len(fonts) == 0:
                 continue
             gen_ids = torch.tensor(sc.gen_ids)

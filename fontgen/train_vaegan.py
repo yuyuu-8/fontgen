@@ -62,6 +62,10 @@ def run(cfg: dict) -> dict:
         opt_g.load_state_dict(last["optimizer"])
         opt_d.load_state_dict(last["opt_d"])
         start = last["epoch"] + 1
+        if last.get("finished"):
+            log.info("обучение %s уже завершено — пропуск", name)
+            return json.loads((ckpt_dir / "result.json").read_text(encoding="utf-8"))
+        seed_everything(cfg["seed"] * 1000 + start)
         csv.rows = [r for r in csv.rows if int(r["epoch"]) < start]
         log.info("продолжение с эпохи %d", start)
     else:
@@ -69,6 +73,7 @@ def run(cfg: dict) -> dict:
     log.info("VAE-GAN: генератор из %s; cfg %s", cfg["init_from"],
              json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")}, ensure_ascii=False, default=str))
 
+    ep = start - 1
     for ep in range(start, cfg["epochs"] + 1):
         G.train()
         D.train()
@@ -119,13 +124,39 @@ def run(cfg: dict) -> dict:
                         extra={"disc": D.state_dict(), "opt_d": opt_d.state_dict()})
         save_checkpoint(ckpt_dir / f"epoch_{ep:03d}.pt", G, cfg, epoch=ep)
         sample_grid(G, ds_va, device, LOG_ROOT / "runs" / f"{name}_samples" / f"epoch_{ep:03d}.png")
-    # «лучшая» эпоха GAN выбирается не по val-ELBO (её GAN ухудшает), а по метрикам судьи — см. select_vaegan
+    last = load_checkpoint(ckpt_dir / "last.pt")
+    last["finished"] = True
+    torch.save(last, ckpt_dir / "last.pt")
+    # лучшая эпоха GAN выбирается не по val-ELBO (её GAN ухудшает), а по метрикам судьи на val
+    res = {"name": name, "epochs": ep, **select_best_epoch(name, log)}
+    (ckpt_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    return res
+
+
+def select_best_epoch(name: str, log=None, every: int = 2) -> dict:
+    """Оценка epoch_*.pt на **val** (K = 5): score = точность символов + SSIM на уникальной кириллице
+    + точность символов на латинице. Лучшая эпоха копируется в best.pt."""
     import shutil
 
-    shutil.copy(ckpt_dir / "last.pt", ckpt_dir / "best.pt")
-    res = {"name": name, "epochs": ep}
-    (ckpt_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-    return res
+    from fontgen.metrics import GlyphJudge, evaluate_generation
+
+    ckpt_dir = CKPT_ROOT / name
+    judge = GlyphJudge()
+    scores = {}
+    epochs = sorted(ckpt_dir.glob("epoch_*.pt"))
+    for p in epochs[every - 1::every] if len(epochs) > every else epochs:
+        ck = load_checkpoint(p)
+        g = FontCVAE(z_dim=ck["config"].get("z_dim", 128))
+        g.load_state_dict(ck["state_dict"])
+        r = evaluate_generation(g, judge, split="val", ks=(5,), n_boot=10, model_name=p.stem)
+        v = r.set_index(["scenario", "subset", "metric"]).value
+        scores[p.name] = float(v[("lat2cyr", "unique", "char_acc")] + v[("lat2cyr", "unique", "ssim")]
+                               + v[("latin", "all", "char_acc")])
+        if log:
+            log.info("выбор эпохи: %s score %.4f", p.name, scores[p.name])
+    best = max(scores, key=scores.get)
+    shutil.copy(ckpt_dir / best, ckpt_dir / "best.pt")
+    return {"selected": best, "val_scores": scores}
 
 
 def main() -> None:

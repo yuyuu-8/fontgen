@@ -65,3 +65,14 @@ def test_interpolate_render_zip(client):
     assert img["height"] == 96 and img["width"] > 300
     z = c.post("/api/zip", json={"glyphs": {"Ж": g["Ж"]}})
     assert z.status_code == 200 and z.content[:2] == b"PK"
+
+
+def test_bad_input_is_422(client):
+    c, _ = client
+    assert c.post("/api/render-text", json={"glyphs": {"А": "не base64!"}, "text": "А"}).status_code == 422
+    assert c.post("/api/zip", json={"glyphs": {"АБ": "AAAA"}}).status_code == 422
+    assert c.post("/api/zip", json={"glyphs": {"А": "не base64!"}}).status_code == 422
+    fid = c.get("/api/fonts").json()[0]["id"]
+    assert c.post("/api/generate/from-font", json={"font_id": fid, "refs": "ЖЩ"}).status_code == 422
+    tall = _png_b64(np.full((128, 40), 255, np.uint8)).split(",", 1)[1]
+    assert c.post("/api/render-text", json={"glyphs": {"А": tall}, "text": "А"}).status_code == 200
