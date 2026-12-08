@@ -1,0 +1,4880 @@
+{
+  "config": {
+    "name": "som",
+    "seed": 0,
+    "root": "data/processed/v1",
+    "features": [
+      "style"
+    ],
+    "n_components": 64,
+    "style_ckpt": "checkpoints/cvae_base/best.pt",
+    "rows": 15,
+    "cols": 15,
+    "topology": "rect",
+    "epochs": 60,
+    "lr": [
+      0.5,
+      0.01
+    ],
+    "sigma": [
+      7.0,
+      1.0
+    ],
+    "init_scale": 2.0,
+    "snapshot_epochs": [
+      0,
+      1,
+      5,
+      20,
+      60
+    ],
+    "grid_sizes": [
+      8,
+      10,
+      15,
+      20
+    ],
+    "word_lat": [
+      "AB",
+      "AH"
+    ],
+    "word_cyr": "ШРИФТ",
+    "n_shuffles": 20
+  },
+  "pixels": {
+    "features": {
+      "kind": "pixels",
+      "root": "data/processed/v1",
+      "letters": "ABEGOQRS",
+      "raw_dim": 2048,
+      "pca_dim": 64,
+      "explained_variance": 0.8685768842697144,
+      "n_fonts": 1409
+    },
+    "grid": [
+      15,
+      15
+    ],
+    "topology": "rect",
+    "epochs": 60,
+    "quantization_error": 6.244234321086151,
+    "topographic_error": 0.0063875088715400485,
+    "init_quantization_error": 7.390332602528887,
+    "history": {
+      "epoch": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0,
+        47.0,
+        48.0,
+        49.0,
+        50.0,
+        51.0,
+        52.0,
+        53.0,
+        54.0,
+        55.0,
+        56.0,
+        57.0,
+        58.0,
+        59.0,
+        60.0
+      ],
+      "qe": [
+        7.390332602528887,
+        7.638574103418971,
+        7.599930684505369,
+        7.623507742785193,
+        7.937023507963415,
+        7.517396733978561,
+        7.604062095611007,
+        7.621199191929798,
+        7.58615666883931,
+        7.557199528807266,
+        7.6340013677203915,
+        7.506453976004517,
+        7.4397012882784175,
+        7.432277211588991,
+        7.387265444270629,
+        7.400660820720069,
+        7.41602150518295,
+        7.353929445921242,
+        7.350733124374508,
+        7.347016874331769,
+        7.314361706302283,
+        7.294896655570267,
+        7.273478778747896,
+        7.303609395076764,
+        7.221457931602902,
+        7.22634773913051,
+        7.163719253396946,
+        7.152491036702433,
+        7.123011436242223,
+        7.1035171195689255,
+        7.0880303626632415,
+        7.049539996073455,
+        7.014855209760185,
+        6.9671525326348265,
+        6.944444261360241,
+        6.916428456733232,
+        6.887272394659394,
+        6.849450443552919,
+        6.823129203051088,
+        6.794766965908577,
+        6.767871442791252,
+        6.741151890726063,
+        6.715923816693271,
+        6.681416153482278,
+        6.657476716582697,
+        6.6312937728711585,
+        6.604459474967393,
+        6.579647748605991,
+        6.553321183051122,
+        6.525735601467263,
+        6.4989606273347835,
+        6.473956612035611,
+        6.445900132786999,
+        6.41859805871258,
+        6.393094368231639,
+        6.36719699583537,
+        6.341425936676648,
+        6.316228676893454,
+        6.291642450379002,
+        6.267600534657983,
+        6.244234321086151
+      ],
+      "te": [
+        0.0,
+        0.026259758694109347,
+        0.02909865152590485,
+        0.014904187366926891,
+        0.04826117814052522,
+        0.02129169623846705,
+        0.04755145493257629,
+        0.04187366926898506,
+        0.04187366926898506,
+        0.06458481192334986,
+        0.04045422285308731,
+        0.032647267565649396,
+        0.024840312278211485,
+        0.023420865862313733,
+        0.022711142654364802,
+        0.026259758694109347,
+        0.03619588360539394,
+        0.031227821149751644,
+        0.02838892831795603,
+        0.024840312278211485,
+        0.031227821149751644,
+        0.029808374733853782,
+        0.03477643718949608,
+        0.04826117814052522,
+        0.02058197303051812,
+        0.024840312278211485,
+        0.019162526614620257,
+        0.023420865862313733,
+        0.031227821149751644,
+        0.02129169623846705,
+        0.02200141944641587,
+        0.02058197303051812,
+        0.017033356990773574,
+        0.012065294535131277,
+        0.016323633782824754,
+        0.012775017743080208,
+        0.012775017743080208,
+        0.009936124911284594,
+        0.008516678495386842,
+        0.008516678495386842,
+        0.009226401703335663,
+        0.0063875088715400485,
+        0.008516678495386842,
+        0.005677785663591228,
+        0.012775017743080208,
+        0.010645848119233525,
+        0.007806955287437911,
+        0.005677785663591228,
+        0.00709723207948898,
+        0.008516678495386842,
+        0.009936124911284594,
+        0.009226401703335663,
+        0.007806955287437911,
+        0.004258339247693366,
+        0.005677785663591228,
+        0.005677785663591228,
+        0.0035486160397445454,
+        0.004968062455642297,
+        0.0063875088715400485,
+        0.00709723207948898,
+        0.0063875088715400485
+      ],
+      "lr": [
+        0.5,
+        0.46843949341906554,
+        0.43887111798942147,
+        0.4111691283744471,
+        0.38521571641056945,
+        0.36090051010485913,
+        0.3381201042564051,
+        0.31677762070534404,
+        0.2967822963394165,
+        0.27804909710596654,
+        0.26049835638789504,
+        0.24405543620568948,
+        0.2286504098047245,
+        0.21421776427797376,
+        0.20069612195947764,
+        0.1880279794037374,
+        0.17615946284099449,
+        0.1650400990684203,
+        0.1546226008028864,
+        0.14486266558248498,
+        0.13571878736158954,
+        0.12715207999822575,
+        0.11912611188309874,
+        0.11160675100700342,
+        0.10456201980773691,
+        0.09796195917922115,
+        0.09177850106450706,
+        0.08598534909083771,
+        0.08055786673914704,
+        0.07547297257241327,
+        0.07070904207730459,
+        0.0662458157016799,
+        0.06206431269685544,
+        0.05814675039823487,
+        0.05447646860102797,
+        0.051037858709450365,
+        0.04781629735809753,
+        0.04479808422320521,
+        0.04197038375932576,
+        0.039321170613644686,
+        0.03683917848580072,
+        0.03451385221572605,
+        0.0323353028957504,
+        0.030294265816074733,
+        0.02838206106476912,
+        0.02659055661473886,
+        0.024912133740678515,
+        0.023339654618942905,
+        0.021866431972547132,
+        0.02048620063220487,
+        0.019193090892462784,
+        0.017981603549622693,
+        0.01684658651529545,
+        0.015783212906130918,
+        0.014786960516546453,
+        0.013853592587157487,
+        0.012979139787124349,
+        0.01215988333379154,
+        0.011392339177832491,
+        0.010673243186644052,
+        0.01
+      ],
+      "sigma": [
+        7.0,
+        6.776616456048628,
+        6.560361513198437,
+        6.3510076839955145,
+        6.148334740550755,
+        5.952129482873103,
+        5.762185514595725,
+        5.578303025859202,
+        5.400288583123332,
+        5.227954925686442,
+        5.061120768698174,
+        4.8996106124585035,
+        4.743254557802399,
+        4.591888127375913,
+        4.445352092615704,
+        4.303492306249969,
+        4.1661595401446005,
+        4.0332093283239825,
+        3.904501815001305,
+        3.7799016074585103,
+        3.6592776336211426,
+        3.542503004178245,
+        3.4294548791022854,
+        3.3200143384286864,
+        3.214066257159033,
+        3.1114991841563606,
+        3.0122052249051245,
+        2.9160799280125316,
+        2.823022175331831,
+        2.732934075591983,
+        2.6457208614218106,
+        2.561290789660313,
+        2.4795550448482664,
+        2.4004276457995934,
+        2.323825355154227,
+        2.2496675918173117,
+        2.1778763461926403,
+        2.1083760981211572,
+        2.0410937374382043,
+        1.9759584870659337,
+        1.9129018285599932,
+        1.8518574300321657,
+        1.7927610763731274,
+        1.735550601701941,
+        1.68016582397121,
+        1.6265484816591147,
+        1.574642172481724,
+        1.5243922940611159,
+        1.4757459864868965,
+        1.4286520767106883,
+        1.3830610247150994,
+        1.3389248714005457,
+        1.2961971881351044,
+        1.2548330279143294,
+        1.2147888780796532,
+        1.1760226145456325,
+        1.138493457487895,
+        1.1021619284451671,
+        1.0669898087902583,
+        1.0329400995263203,
+        1.0
+      ]
+    },
+    "grid_sizes": {
+      "8": {
+        "qe": 6.817027920822858,
+        "te": 0.02200141944641587
+      },
+      "10": {
+        "qe": 6.622451962704291,
+        "te": 0.012775017743080208
+      },
+      "15": {
+        "qe": 6.244234318323452,
+        "te": 0.0063875088715400485
+      },
+      "20": {
+        "qe": 5.942606016520633,
+        "te": 0.002129169623846683
+      }
+    },
+    "category_separation": {
+      "purity": 0.751596877217885,
+      "purity_shuffled": 0.46014904187366923,
+      "knn_acc": 0.6834634492547906,
+      "knn_acc_shuffled": 0.30308729595457773,
+      "majority_class_acc": 0.33144073811213626,
+      "per_category": {
+        "SERIF": {
+          "n": 252,
+          "recall": 0.873015873015873
+        },
+        "SANS_SERIF": {
+          "n": 467,
+          "recall": 0.7858672376873662
+        },
+        "DISPLAY": {
+          "n": 424,
+          "recall": 0.5306603773584906
+        },
+        "HANDWRITING": {
+          "n": 225,
+          "recall": 0.6711111111111111
+        },
+        "MONOSPACE": {
+          "n": 41,
+          "recall": 0.0
+        }
+      },
+      "occupied_units": 203
+    },
+    "u_matrix_mean": 1.8343376487970906,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "font_id": 216,
+        "family": "Big Shoulders Inline Text SC",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 20
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "font_id": 209,
+        "family": "Big Shoulders Inline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 15
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "font_id": 264,
+        "family": "Caacupe One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "font_id": 923,
+        "family": "Numans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "font_id": 491,
+        "family": "Fustat",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 21
+      },
+      {
+        "row": 0,
+        "col": 5,
+        "font_id": 572,
+        "family": "Hedvig Letters Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 0,
+        "col": 6,
+        "font_id": 47,
+        "family": "Agu Display",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 0,
+        "col": 7,
+        "font_id": 16,
+        "family": "Roboto Slab",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 18
+      },
+      {
+        "row": 0,
+        "col": 8,
+        "font_id": 1218,
+        "family": "Solway",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 0,
+        "col": 9,
+        "font_id": 571,
+        "family": "Headland One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 19
+      },
+      {
+        "row": 0,
+        "col": 10,
+        "font_id": 384,
+        "family": "Domine",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 0,
+        "col": 11,
+        "font_id": 739,
+        "family": "Libre Caslon Display",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 0,
+        "col": 12,
+        "font_id": 1344,
+        "family": "Vidaloka",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 0,
+        "col": 13,
+        "font_id": 748,
+        "family": "Lisu Bosa",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 15
+      },
+      {
+        "row": 0,
+        "col": 14,
+        "font_id": 695,
+        "family": "Koh Santepheap",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 17
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "font_id": 1318,
+        "family": "Tulpen One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "font_id": 519,
+        "family": "Georama",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "font_id": 101,
+        "family": "Amatic SC",
+        "category": "HANDWRITING",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "font_id": 484,
+        "family": "Fredoka",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "font_id": 1371,
+        "family": "Wix Madefor Text",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "font_id": 704,
+        "family": "Kulim Park",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "font_id": 897,
+        "family": "Nixie One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 1,
+        "col": 7,
+        "font_id": 63,
+        "family": "Aleo",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 8,
+        "font_id": 489,
+        "family": "Fraunces",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 9,
+        "font_id": 246,
+        "family": "Brawler",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 1,
+        "col": 10,
+        "font_id": 1260,
+        "family": "STIX Two Text",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 1,
+        "col": 11,
+        "font_id": 719,
+        "family": "Ledger",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 15
+      },
+      {
+        "row": 1,
+        "col": 12,
+        "font_id": 105,
+        "family": "Annapurna SIL",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 1,
+        "col": 13,
+        "font_id": 108,
+        "family": "Antic Didone",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 1,
+        "col": 14,
+        "font_id": 452,
+        "family": "Fauna One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "font_id": 1220,
+        "family": "Sofia Sans Condensed",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 17
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "font_id": 209,
+        "family": "Big Shoulders Inline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "font_id": 209,
+        "family": "Big Shoulders Inline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "font_id": 139,
+        "family": "Atkinson Hyperlegible",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "font_id": 275,
+        "family": "Cantarell",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "font_id": 458,
+        "family": "Figtree",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "font_id": 1288,
+        "family": "Tenali Ramakrishna",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 2,
+        "col": 7,
+        "font_id": 86,
+        "family": "Alumni Sans Pinstripe",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 2,
+        "col": 8,
+        "font_id": 117,
+        "family": "Arbutus Slab",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 2,
+        "col": 9,
+        "font_id": 29,
+        "family": "Abhaya Libre",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 2,
+        "col": 10,
+        "font_id": 1347,
+        "family": "Volkhov",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 2,
+        "col": 11,
+        "font_id": 152,
+        "family": "Average",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 2,
+        "col": 12,
+        "font_id": 977,
+        "family": "Petrona",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 2,
+        "col": 13,
+        "font_id": 561,
+        "family": "Halant",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 2,
+        "col": 14,
+        "font_id": 518,
+        "family": "GFS Didot",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "font_id": 64,
+        "family": "Alfa Slab One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "font_id": 24,
+        "family": "Ultra",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "font_id": 1050,
+        "family": "Rammetto One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 14
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "font_id": 330,
+        "family": "Codystar",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "font_id": 565,
+        "family": "Hanken Grotesk",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "font_id": 722,
+        "family": "Lexend",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "font_id": 696,
+        "family": "Konkhmer Sleokchher",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 3,
+        "col": 7,
+        "font_id": 1066,
+        "family": "Redaction 70",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 3,
+        "col": 8,
+        "font_id": 86,
+        "family": "Alumni Sans Pinstripe",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 3,
+        "col": 9,
+        "font_id": 525,
+        "family": "Gideon Roman",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 3,
+        "col": 10,
+        "font_id": 1242,
+        "family": "Spectral",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 3,
+        "col": 11,
+        "font_id": 158,
+        "family": "Averia Serif Libre",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 3,
+        "col": 12,
+        "font_id": 100,
+        "family": "Amiri",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 3,
+        "col": 13,
+        "font_id": 1314,
+        "family": "Trykker",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 3,
+        "col": 14,
+        "font_id": 522,
+        "family": "Gentium Book Plus",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "font_id": 1116,
+        "family": "Rubik Maze",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 20
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "font_id": 1122,
+        "family": "Rubik Doodle Shadow",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "font_id": 758,
+        "family": "Londrina Outline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "font_id": 616,
+        "family": "Inter",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "font_id": 363,
+        "family": "Darker Grotesque",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "font_id": 120,
+        "family": "Archivo",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "font_id": 726,
+        "family": "Lexend Exa",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 4,
+        "col": 7,
+        "font_id": 854,
+        "family": "Montenegrin Gothic One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 8,
+        "font_id": 202,
+        "family": "BhuTuka Expanded One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 4,
+        "col": 9,
+        "font_id": 545,
+        "family": "Gravitas One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 4,
+        "col": 10,
+        "font_id": 742,
+        "family": "Libertinus Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 11,
+        "font_id": 1021,
+        "family": "Proza Libre",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 12,
+        "font_id": 717,
+        "family": "Lateef",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 4,
+        "col": 13,
+        "font_id": 560,
+        "family": "Habibi",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 4,
+        "col": 14,
+        "font_id": 831,
+        "family": "Miriam Libre",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "font_id": 295,
+        "family": "Changa One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "font_id": 1116,
+        "family": "Rubik Maze",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "font_id": 888,
+        "family": "Nerko One",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "font_id": 947,
+        "family": "Overpass",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 5,
+        "col": 4,
+        "font_id": 616,
+        "family": "Inter",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 5,
+        "col": 5,
+        "font_id": 1157,
+        "family": "Savate",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 5,
+        "col": 6,
+        "font_id": 1020,
+        "family": "Prosto One",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 1
+      },
+      {
+        "row": 5,
+        "col": 7,
+        "font_id": 509,
+        "family": "Genos",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 5,
+        "col": 8,
+        "font_id": 863,
+        "family": "Monsieur La Doulaise",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 5,
+        "col": 9,
+        "font_id": 118,
+        "family": "Archivo Black",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 5,
+        "col": 10,
+        "font_id": 280,
+        "family": "Caprasimo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 5,
+        "col": 11,
+        "font_id": 594,
+        "family": "Idiqlat",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 5,
+        "col": 12,
+        "font_id": 244,
+        "family": "Bree Serif",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 5,
+        "col": 13,
+        "font_id": 765,
+        "family": "Lusitana",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 5,
+        "col": 14,
+        "font_id": 478,
+        "family": "Forum",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 17
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "font_id": 985,
+        "family": "Piedra",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "font_id": 736,
+        "family": "League Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "font_id": 1345,
+        "family": "Vibes",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "font_id": 539,
+        "family": "Golos Text",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 12
+      },
+      {
+        "row": 6,
+        "col": 4,
+        "font_id": 806,
+        "family": "Marmelad",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 6,
+        "col": 5,
+        "font_id": 293,
+        "family": "Chakra Petch",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 6,
+        "col": 6,
+        "font_id": 256,
+        "family": "Bungee Hairline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 6,
+        "col": 7,
+        "font_id": 555,
+        "family": "Gruppo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 6,
+        "col": 8,
+        "font_id": 23,
+        "family": "Syncopate",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 6,
+        "col": 9,
+        "font_id": 164,
+        "family": "Bakbak One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 6,
+        "col": 10,
+        "font_id": 245,
+        "family": "Braah One",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 6,
+        "col": 11,
+        "font_id": 724,
+        "family": "Lemon",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 6,
+        "col": 12,
+        "font_id": 716,
+        "family": "Langar",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 6,
+        "col": 13,
+        "font_id": 403,
+        "family": "Edu AU VIC WA NT Arrows",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 6,
+        "col": 14,
+        "font_id": 791,
+        "family": "Mansalva",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 7,
+        "col": 0,
+        "font_id": 329,
+        "family": "Concert One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 7,
+        "col": 1,
+        "font_id": 376,
+        "family": "Digital Numbers",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 7,
+        "col": 2,
+        "font_id": 1070,
+        "family": "Reddit Mono",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 7,
+        "col": 3,
+        "font_id": 1207,
+        "family": "Sniglet",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 4,
+        "font_id": 256,
+        "family": "Bungee Hairline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 7,
+        "col": 5,
+        "font_id": 1309,
+        "family": "Tourney",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 7,
+        "col": 6,
+        "font_id": 597,
+        "family": "Honk",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 7,
+        "font_id": 1208,
+        "family": "Sixtyfour",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 7,
+        "col": 8,
+        "font_id": 186,
+        "family": "Ballet",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 7,
+        "col": 9,
+        "font_id": 580,
+        "family": "Holtwood One SC",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 10,
+        "font_id": 924,
+        "family": "Odor Mean Chey",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 7,
+        "col": 11,
+        "font_id": 1002,
+        "family": "Poetsen One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 7,
+        "col": 12,
+        "font_id": 494,
+        "family": "Freckle Face",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 7,
+        "col": 13,
+        "font_id": 867,
+        "family": "Moon Dance",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 7,
+        "col": 14,
+        "font_id": 444,
+        "family": "Edu AU VIC WA NT Dots",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 14
+      },
+      {
+        "row": 8,
+        "col": 0,
+        "font_id": 5,
+        "family": "Crushed",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 8,
+        "col": 1,
+        "font_id": 1387,
+        "family": "Yomogi",
+        "category": "HANDWRITING",
+        "word": "ШРИФТ",
+        "hits": 1
+      },
+      {
+        "row": 8,
+        "col": 2,
+        "font_id": 86,
+        "family": "Alumni Sans Pinstripe",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 8,
+        "col": 3,
+        "font_id": 385,
+        "family": "Doppio One",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 8,
+        "col": 4,
+        "font_id": 121,
+        "family": "Architects Daughter",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 8,
+        "col": 5,
+        "font_id": 134,
+        "family": "Asimovian",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 8,
+        "col": 6,
+        "font_id": 256,
+        "family": "Bungee Hairline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 8,
+        "col": 7,
+        "font_id": 1322,
+        "family": "Tiny5",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 8,
+        "col": 8,
+        "font_id": 186,
+        "family": "Ballet",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 8,
+        "col": 9,
+        "font_id": 1189,
+        "family": "Sigmar One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 8,
+        "col": 10,
+        "font_id": 1243,
+        "family": "Spicy Rice",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 8,
+        "col": 11,
+        "font_id": 433,
+        "family": "Exile",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 8,
+        "col": 12,
+        "font_id": 816,
+        "family": "Merienda",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 8,
+        "col": 13,
+        "font_id": 447,
+        "family": "Farsan",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 8,
+        "col": 14,
+        "font_id": 1295,
+        "family": "Tillana",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 14
+      },
+      {
+        "row": 9,
+        "col": 0,
+        "font_id": 720,
+        "family": "Lekton",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 9,
+        "col": 1,
+        "font_id": 1125,
+        "family": "Ruda",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 2
+      },
+      {
+        "row": 9,
+        "col": 2,
+        "font_id": 155,
+        "family": "B612 Mono",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 9,
+        "col": 3,
+        "font_id": 369,
+        "family": "Delius",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 9,
+        "col": 4,
+        "font_id": 154,
+        "family": "B612",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 9,
+        "col": 5,
+        "font_id": 563,
+        "family": "Hammersmith One",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 9,
+        "col": 6,
+        "font_id": 797,
+        "family": "Marhey",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 9,
+        "col": 7,
+        "font_id": 640,
+        "family": "Jersey 25",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 15
+      },
+      {
+        "row": 9,
+        "col": 8,
+        "font_id": 980,
+        "family": "Pixelify Sans",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 1
+      },
+      {
+        "row": 9,
+        "col": 9,
+        "font_id": 551,
+        "family": "Grenze Gotisch",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 9,
+        "col": 10,
+        "font_id": 89,
+        "family": "Alumni Sans Collegiate One",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 6
+      },
+      {
+        "row": 9,
+        "col": 11,
+        "font_id": 468,
+        "family": "Festive",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 9,
+        "col": 12,
+        "font_id": 627,
+        "family": "Italianno",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 9,
+        "col": 13,
+        "font_id": 446,
+        "family": "Explora",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 9,
+        "col": 14,
+        "font_id": 1300,
+        "family": "Timmana",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 10,
+        "col": 0,
+        "font_id": 527,
+        "family": "Gidole",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 15
+      },
+      {
+        "row": 10,
+        "col": 1,
+        "font_id": 265,
+        "family": "Cairo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 10,
+        "col": 2,
+        "font_id": 1191,
+        "family": "Signika",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 10,
+        "col": 3,
+        "font_id": 157,
+        "family": "Averia Libre",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 10,
+        "col": 4,
+        "font_id": 1304,
+        "family": "Tilt Neon",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 10,
+        "col": 5,
+        "font_id": 33,
+        "family": "Acme",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 6,
+        "font_id": 679,
+        "family": "Kdam Thmor Pro",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 10,
+        "col": 7,
+        "font_id": 457,
+        "family": "Federant",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 10,
+        "col": 8,
+        "font_id": 1380,
+        "family": "Yarndings 12 Charted",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 10,
+        "col": 9,
+        "font_id": 642,
+        "family": "Jacquard 12 Charted",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 10,
+        "col": 10,
+        "font_id": 714,
+        "family": "La Belle Aurore",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 10,
+        "col": 11,
+        "font_id": 1407,
+        "family": "Zeyada",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 10,
+        "col": 12,
+        "font_id": 1,
+        "family": "Calligraffitti",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 13,
+        "font_id": 396,
+        "family": "Dynalight",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 10,
+        "col": 14,
+        "font_id": 1096,
+        "family": "Romanesco",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 11,
+        "col": 0,
+        "font_id": 587,
+        "family": "IBM Plex Sans Condensed",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 11,
+        "col": 1,
+        "font_id": 590,
+        "family": "IBM Plex Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 11,
+        "col": 2,
+        "font_id": 1088,
+        "family": "Roboto Flex",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 11,
+        "col": 3,
+        "font_id": 479,
+        "family": "Fira Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 11,
+        "col": 4,
+        "font_id": 1178,
+        "family": "Shanti",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 11,
+        "col": 5,
+        "font_id": 288,
+        "family": "Cabin Sketch",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 11,
+        "col": 6,
+        "font_id": 930,
+        "family": "Ojuju",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 11,
+        "col": 7,
+        "font_id": 863,
+        "family": "Monsieur La Doulaise",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 11,
+        "col": 8,
+        "font_id": 639,
+        "family": "Jacquarda Bastarda 9 Charted",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 11,
+        "col": 9,
+        "font_id": 368,
+        "family": "Dawning of a New Day",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 11,
+        "col": 10,
+        "font_id": 548,
+        "family": "Grape Nuts",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 11,
+        "col": 11,
+        "font_id": 770,
+        "family": "Lovers Quarrel",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 11,
+        "col": 12,
+        "font_id": 578,
+        "family": "Herr Von Muellerhoff",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 11,
+        "col": 13,
+        "font_id": 578,
+        "family": "Herr Von Muellerhoff",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 11,
+        "col": 14,
+        "font_id": 44,
+        "family": "Aguafina Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 12,
+        "col": 0,
+        "font_id": 588,
+        "family": "IBM Plex Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 14
+      },
+      {
+        "row": 12,
+        "col": 1,
+        "font_id": 434,
+        "family": "Exo",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 12,
+        "col": 2,
+        "font_id": 675,
+        "family": "Karla",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 12,
+        "col": 3,
+        "font_id": 130,
+        "family": "Arsenal",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 4
+      },
+      {
+        "row": 12,
+        "col": 4,
+        "font_id": 92,
+        "family": "Amiko",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 12,
+        "col": 5,
+        "font_id": 392,
+        "family": "Duru Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 12,
+        "col": 6,
+        "font_id": 48,
+        "family": "Akt",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 6
+      },
+      {
+        "row": 12,
+        "col": 7,
+        "font_id": 390,
+        "family": "Darumadrop One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 12,
+        "col": 8,
+        "font_id": 709,
+        "family": "Kablammo",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 12,
+        "col": 9,
+        "font_id": 1080,
+        "family": "Reenie Beanie",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 12,
+        "col": 10,
+        "font_id": 1185,
+        "family": "Shizuru",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 12,
+        "col": 11,
+        "font_id": 330,
+        "family": "Codystar",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 20
+      },
+      {
+        "row": 12,
+        "col": 12,
+        "font_id": 736,
+        "family": "League Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 12,
+        "col": 13,
+        "font_id": 988,
+        "family": "Pinyon Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 12,
+        "col": 14,
+        "font_id": 815,
+        "family": "Meie Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 13,
+        "col": 0,
+        "font_id": 1237,
+        "family": "Spline Sans Mono",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 13,
+        "col": 1,
+        "font_id": 1336,
+        "family": "Vend Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 13,
+        "col": 2,
+        "font_id": 135,
+        "family": "Assistant",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 13,
+        "col": 3,
+        "font_id": 813,
+        "family": "Menbere",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 13,
+        "col": 4,
+        "font_id": 907,
+        "family": "Noto Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 13,
+        "col": 5,
+        "font_id": 166,
+        "family": "Baloo 2",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 13,
+        "col": 6,
+        "font_id": 878,
+        "family": "Mulish",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 6
+      },
+      {
+        "row": 13,
+        "col": 7,
+        "font_id": 863,
+        "family": "Monsieur La Doulaise",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 13,
+        "col": 8,
+        "font_id": 470,
+        "family": "Finger Paint",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 13,
+        "col": 9,
+        "font_id": 332,
+        "family": "Butterfly Kids",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 13,
+        "col": 10,
+        "font_id": 81,
+        "family": "Almendra Display",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 13,
+        "col": 11,
+        "font_id": 1306,
+        "family": "Tilt Prism",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 13,
+        "col": 12,
+        "font_id": 1374,
+        "family": "WindSong",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 13,
+        "col": 13,
+        "font_id": 905,
+        "family": "Neonderthaw",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 13,
+        "col": 14,
+        "font_id": 83,
+        "family": "Allison",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 14,
+        "col": 0,
+        "font_id": 609,
+        "family": "Inria Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 24
+      },
+      {
+        "row": 14,
+        "col": 1,
+        "font_id": 1231,
+        "family": "Source Code Pro",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 14,
+        "col": 2,
+        "font_id": 1227,
+        "family": "Source Sans 3",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 14
+      },
+      {
+        "row": 14,
+        "col": 3,
+        "font_id": 1287,
+        "family": "Telex",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 14,
+        "col": 4,
+        "font_id": 674,
+        "family": "Kantumruy Pro",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 14,
+        "col": 5,
+        "font_id": 622,
+        "family": "Istok Web",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 14,
+        "col": 6,
+        "font_id": 499,
+        "family": "Gantari",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 16
+      },
+      {
+        "row": 14,
+        "col": 7,
+        "font_id": 1036,
+        "family": "Questrial",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 14,
+        "col": 8,
+        "font_id": 631,
+        "family": "Jaini",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 14,
+        "col": 9,
+        "font_id": 1128,
+        "family": "Ruge Boogie",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 17
+      },
+      {
+        "row": 14,
+        "col": 10,
+        "font_id": 322,
+        "family": "Clicker Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 14,
+        "col": 11,
+        "font_id": 566,
+        "family": "Gwendolyn",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 14,
+        "col": 12,
+        "font_id": 446,
+        "family": "Explora",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 17
+      },
+      {
+        "row": 14,
+        "col": 13,
+        "font_id": 879,
+        "family": "Ms Madi",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 14,
+        "col": 14,
+        "font_id": 939,
+        "family": "Oooh Baby",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 17
+      }
+    ],
+    "seconds": 55.6
+  },
+  "style": {
+    "features": {
+      "kind": "style",
+      "root": "data/processed/v1",
+      "letters": "AHORS",
+      "ckpt": "checkpoints/cvae_base/best.pt",
+      "ckpt_epoch": 12,
+      "ckpt_saved_at": "2026-12-08 11:59:53",
+      "dim": 128,
+      "n_fonts": 1409
+    },
+    "grid": [
+      15,
+      15
+    ],
+    "topology": "rect",
+    "epochs": 60,
+    "quantization_error": 4.725239622973103,
+    "topographic_error": 0.022711142654364802,
+    "init_quantization_error": 8.338033742641494,
+    "history": {
+      "epoch": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0,
+        47.0,
+        48.0,
+        49.0,
+        50.0,
+        51.0,
+        52.0,
+        53.0,
+        54.0,
+        55.0,
+        56.0,
+        57.0,
+        58.0,
+        59.0,
+        60.0
+      ],
+      "qe": [
+        8.338033742641494,
+        9.520396800422684,
+        9.922716028162197,
+        9.01886275409302,
+        8.715421776701852,
+        8.336988720486953,
+        8.6523801734794,
+        8.316799428921248,
+        8.308419518697583,
+        8.163359935797278,
+        8.04759439954179,
+        7.85849945623598,
+        8.476730685768,
+        8.183706986896043,
+        7.514817525906527,
+        7.735503239666522,
+        7.808380561493602,
+        7.425135591471587,
+        7.464250076471265,
+        7.445531277881057,
+        7.168722242181059,
+        7.208746531082102,
+        7.189856049533563,
+        6.956564303418233,
+        6.931840762499632,
+        6.901304945123601,
+        6.703487123386541,
+        6.689245465763694,
+        6.5421971210747305,
+        6.486595958695312,
+        6.532188851360298,
+        6.377692497192613,
+        6.269461167546512,
+        6.22077271434678,
+        6.148298430761989,
+        6.05315967913869,
+        5.982087443704433,
+        5.931959908684445,
+        5.82168367398606,
+        5.767417093642018,
+        5.682587034868588,
+        5.63111354629925,
+        5.54398041609329,
+        5.496134426221636,
+        5.439031259515434,
+        5.3747528421133115,
+        5.324788925219307,
+        5.272504788685612,
+        5.219202017340382,
+        5.167181284373777,
+        5.123159490952222,
+        5.077132868462007,
+        5.030618393822129,
+        4.986647027958853,
+        4.945817177243078,
+        4.906108465245965,
+        4.868464114092799,
+        4.830177947269749,
+        4.79408236095511,
+        4.758780430651194,
+        4.725239622973103
+      ],
+      "te": [
+        0.0,
+        0.014904187366926891,
+        0.030518097941802713,
+        0.008516678495386842,
+        0.009226401703335663,
+        0.00709723207948898,
+        0.007806955287437911,
+        0.009936124911284594,
+        0.01419446415897796,
+        0.00709723207948898,
+        0.017033356990773574,
+        0.0063875088715400485,
+        0.008516678495386842,
+        0.017033356990773574,
+        0.009936124911284594,
+        0.007806955287437911,
+        0.026259758694109347,
+        0.0063875088715400485,
+        0.004968062455642297,
+        0.004258339247693366,
+        0.002838892831795614,
+        0.00709723207948898,
+        0.0063875088715400485,
+        0.005677785663591228,
+        0.005677785663591228,
+        0.007806955287437911,
+        0.008516678495386842,
+        0.00709723207948898,
+        0.004968062455642297,
+        0.008516678495386842,
+        0.009936124911284594,
+        0.007806955287437911,
+        0.004968062455642297,
+        0.010645848119233525,
+        0.008516678495386842,
+        0.012775017743080208,
+        0.007806955287437911,
+        0.0063875088715400485,
+        0.0063875088715400485,
+        0.009936124911284594,
+        0.0063875088715400485,
+        0.004968062455642297,
+        0.00709723207948898,
+        0.005677785663591228,
+        0.009936124911284594,
+        0.009226401703335663,
+        0.009936124911284594,
+        0.01348474095102914,
+        0.014904187366926891,
+        0.015613910574875822,
+        0.01348474095102914,
+        0.010645848119233525,
+        0.012065294535131277,
+        0.015613910574875822,
+        0.01419446415897796,
+        0.01419446415897796,
+        0.015613910574875822,
+        0.017743080198722505,
+        0.018452803406671436,
+        0.02200141944641587,
+        0.022711142654364802
+      ],
+      "lr": [
+        0.5,
+        0.46843949341906554,
+        0.43887111798942147,
+        0.4111691283744471,
+        0.38521571641056945,
+        0.36090051010485913,
+        0.3381201042564051,
+        0.31677762070534404,
+        0.2967822963394165,
+        0.27804909710596654,
+        0.26049835638789504,
+        0.24405543620568948,
+        0.2286504098047245,
+        0.21421776427797376,
+        0.20069612195947764,
+        0.1880279794037374,
+        0.17615946284099449,
+        0.1650400990684203,
+        0.1546226008028864,
+        0.14486266558248498,
+        0.13571878736158954,
+        0.12715207999822575,
+        0.11912611188309874,
+        0.11160675100700342,
+        0.10456201980773691,
+        0.09796195917922115,
+        0.09177850106450706,
+        0.08598534909083771,
+        0.08055786673914704,
+        0.07547297257241327,
+        0.07070904207730459,
+        0.0662458157016799,
+        0.06206431269685544,
+        0.05814675039823487,
+        0.05447646860102797,
+        0.051037858709450365,
+        0.04781629735809753,
+        0.04479808422320521,
+        0.04197038375932576,
+        0.039321170613644686,
+        0.03683917848580072,
+        0.03451385221572605,
+        0.0323353028957504,
+        0.030294265816074733,
+        0.02838206106476912,
+        0.02659055661473886,
+        0.024912133740678515,
+        0.023339654618942905,
+        0.021866431972547132,
+        0.02048620063220487,
+        0.019193090892462784,
+        0.017981603549622693,
+        0.01684658651529545,
+        0.015783212906130918,
+        0.014786960516546453,
+        0.013853592587157487,
+        0.012979139787124349,
+        0.01215988333379154,
+        0.011392339177832491,
+        0.010673243186644052,
+        0.01
+      ],
+      "sigma": [
+        7.0,
+        6.776616456048628,
+        6.560361513198437,
+        6.3510076839955145,
+        6.148334740550755,
+        5.952129482873103,
+        5.762185514595725,
+        5.578303025859202,
+        5.400288583123332,
+        5.227954925686442,
+        5.061120768698174,
+        4.8996106124585035,
+        4.743254557802399,
+        4.591888127375913,
+        4.445352092615704,
+        4.303492306249969,
+        4.1661595401446005,
+        4.0332093283239825,
+        3.904501815001305,
+        3.7799016074585103,
+        3.6592776336211426,
+        3.542503004178245,
+        3.4294548791022854,
+        3.3200143384286864,
+        3.214066257159033,
+        3.1114991841563606,
+        3.0122052249051245,
+        2.9160799280125316,
+        2.823022175331831,
+        2.732934075591983,
+        2.6457208614218106,
+        2.561290789660313,
+        2.4795550448482664,
+        2.4004276457995934,
+        2.323825355154227,
+        2.2496675918173117,
+        2.1778763461926403,
+        2.1083760981211572,
+        2.0410937374382043,
+        1.9759584870659337,
+        1.9129018285599932,
+        1.8518574300321657,
+        1.7927610763731274,
+        1.735550601701941,
+        1.68016582397121,
+        1.6265484816591147,
+        1.574642172481724,
+        1.5243922940611159,
+        1.4757459864868965,
+        1.4286520767106883,
+        1.3830610247150994,
+        1.3389248714005457,
+        1.2961971881351044,
+        1.2548330279143294,
+        1.2147888780796532,
+        1.1760226145456325,
+        1.138493457487895,
+        1.1021619284451671,
+        1.0669898087902583,
+        1.0329400995263203,
+        1.0
+      ]
+    },
+    "grid_sizes": {
+      "8": {
+        "qe": 5.870302333264711,
+        "te": 0.019162526614620257
+      },
+      "10": {
+        "qe": 5.3983470544634535,
+        "te": 0.019162526614620257
+      },
+      "15": {
+        "qe": 4.725239622973103,
+        "te": 0.022711142654364802
+      },
+      "20": {
+        "qe": 4.2998360811823515,
+        "te": 0.008516678495386842
+      }
+    },
+    "category_separation": {
+      "purity": 0.7771469127040455,
+      "purity_shuffled": 0.46980127750177425,
+      "knn_acc": 0.7345635202271115,
+      "knn_acc_shuffled": 0.3127040454222853,
+      "majority_class_acc": 0.33144073811213626,
+      "per_category": {
+        "SERIF": {
+          "n": 252,
+          "recall": 0.8809523809523809
+        },
+        "SANS_SERIF": {
+          "n": 467,
+          "recall": 0.8736616702355461
+        },
+        "DISPLAY": {
+          "n": 424,
+          "recall": 0.5636792452830188
+        },
+        "HANDWRITING": {
+          "n": 225,
+          "recall": 0.7377777777777778
+        },
+        "MONOSPACE": {
+          "n": 41,
+          "recall": 0.0
+        }
+      },
+      "occupied_units": 219
+    },
+    "u_matrix_mean": 2.9993660839984013,
+    "cells": [
+      {
+        "row": 0,
+        "col": 0,
+        "font_id": 684,
+        "family": "Kaushan Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 20
+      },
+      {
+        "row": 0,
+        "col": 1,
+        "font_id": 364,
+        "family": "Damion",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 0,
+        "col": 2,
+        "font_id": 283,
+        "family": "Caramel",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 0,
+        "col": 3,
+        "font_id": 988,
+        "family": "Pinyon Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 0,
+        "col": 4,
+        "font_id": 223,
+        "family": "Birthstone Bounce",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 0,
+        "col": 5,
+        "font_id": 368,
+        "family": "Dawning of a New Day",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 0,
+        "col": 6,
+        "font_id": 207,
+        "family": "Beth Ellen",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 0,
+        "col": 7,
+        "font_id": 659,
+        "family": "Just Me Again Down Here",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 15
+      },
+      {
+        "row": 0,
+        "col": 8,
+        "font_id": 811,
+        "family": "Margarine",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 0,
+        "col": 9,
+        "font_id": 279,
+        "family": "Caesar Dressing",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 0,
+        "col": 10,
+        "font_id": 238,
+        "family": "Boogaloo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 0,
+        "col": 11,
+        "font_id": 180,
+        "family": "Bayon",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 0,
+        "col": 12,
+        "font_id": 1102,
+        "family": "Road Rage",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 0,
+        "col": 13,
+        "font_id": 715,
+        "family": "League Gothic",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 0,
+        "col": 14,
+        "font_id": 109,
+        "family": "Antonio",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 19
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "font_id": 548,
+        "family": "Grape Nuts",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 1,
+        "col": 1,
+        "font_id": 552,
+        "family": "Grechen Fuemen",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 2,
+        "font_id": 1043,
+        "family": "Qwigley",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 1,
+        "col": 3,
+        "font_id": 973,
+        "family": "Passions Conflict",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 1,
+        "col": 4,
+        "font_id": 768,
+        "family": "Love Light",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 1,
+        "col": 5,
+        "font_id": 1348,
+        "family": "Updock",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 6,
+        "font_id": 956,
+        "family": "Over the Rainbow",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 1,
+        "col": 7,
+        "font_id": 355,
+        "family": "Covered By Your Grace",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 1,
+        "col": 8,
+        "font_id": 1356,
+        "family": "Waiting for the Sunrise",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 1,
+        "col": 9,
+        "font_id": 22,
+        "family": "Schoolbell",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 1,
+        "col": 10,
+        "font_id": 147,
+        "family": "Aubrey",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 1,
+        "col": 11,
+        "font_id": 624,
+        "family": "Iosevka Charon",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 4
+      },
+      {
+        "row": 1,
+        "col": 12,
+        "font_id": 1317,
+        "family": "Truculenta",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 1,
+        "col": 13,
+        "font_id": 1352,
+        "family": "Voltaire",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 1,
+        "col": 14,
+        "font_id": 868,
+        "family": "Mouse Memoirs",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "font_id": 444,
+        "family": "Edu AU VIC WA NT Dots",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 2,
+        "col": 1,
+        "font_id": 984,
+        "family": "Petit Formal Script",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 2,
+        "col": 2,
+        "font_id": 866,
+        "family": "MonteCarlo",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 17
+      },
+      {
+        "row": 2,
+        "col": 3,
+        "font_id": 979,
+        "family": "Petemoss",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 2,
+        "col": 4,
+        "font_id": 934,
+        "family": "Ole",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 2,
+        "col": 5,
+        "font_id": 617,
+        "family": "Ingrid Darling",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 2,
+        "col": 6,
+        "font_id": 1212,
+        "family": "Sofia",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 2,
+        "col": 7,
+        "font_id": 36,
+        "family": "Rock Salt",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 2,
+        "col": 8,
+        "font_id": 1173,
+        "family": "Shadows Into Light",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 2,
+        "col": 9,
+        "font_id": 1174,
+        "family": "Shadows Into Light Two",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 2,
+        "col": 10,
+        "font_id": 483,
+        "family": "Fresca",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 2,
+        "col": 11,
+        "font_id": 1180,
+        "family": "Share Tech Mono",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 2,
+        "col": 12,
+        "font_id": 862,
+        "family": "Moulpali",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 2,
+        "col": 13,
+        "font_id": 171,
+        "family": "Barlow Condensed",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 2,
+        "col": 14,
+        "font_id": 1382,
+        "family": "Yanone Kaffeesatz",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "font_id": 758,
+        "family": "Londrina Outline",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 1,
+        "font_id": 330,
+        "family": "Codystar",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 3,
+        "col": 2,
+        "font_id": 222,
+        "family": "Bilbo Swash Caps",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 3,
+        "col": 3,
+        "font_id": 852,
+        "family": "Momo Signature",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 4,
+        "font_id": 301,
+        "family": "Charmonman",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 3,
+        "col": 5,
+        "font_id": 550,
+        "family": "Grand Hotel",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 3,
+        "col": 6,
+        "font_id": 57,
+        "family": "Sunshiney",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 3,
+        "col": 7,
+        "font_id": 952,
+        "family": "Oregano",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 3,
+        "col": 8,
+        "font_id": 502,
+        "family": "Flavors",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 9,
+        "font_id": 993,
+        "family": "Pangolin",
+        "category": "HANDWRITING",
+        "word": "ШРИФТ",
+        "hits": 4
+      },
+      {
+        "row": 3,
+        "col": 10,
+        "font_id": 969,
+        "family": "Patrick Hand SC",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 3,
+        "col": 11,
+        "font_id": 954,
+        "family": "Overpass Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 4
+      },
+      {
+        "row": 3,
+        "col": 12,
+        "font_id": 321,
+        "family": "Combo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 3,
+        "col": 13,
+        "font_id": 58,
+        "family": "Akshar",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 3,
+        "col": 14,
+        "font_id": 946,
+        "family": "Oswald",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "font_id": 1120,
+        "family": "Rubik Puddles",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 15
+      },
+      {
+        "row": 4,
+        "col": 1,
+        "font_id": 151,
+        "family": "Astloch",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 4,
+        "col": 2,
+        "font_id": 1329,
+        "family": "Twinkle Star",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 4,
+        "col": 3,
+        "font_id": 17,
+        "family": "Rochester",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 4,
+        "font_id": 723,
+        "family": "Leckerli One",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 4,
+        "col": 5,
+        "font_id": 551,
+        "family": "Grenze Gotisch",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 6,
+        "font_id": 896,
+        "family": "New Rocker",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 4,
+        "col": 7,
+        "font_id": 660,
+        "family": "Julee",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 4,
+        "col": 8,
+        "font_id": 635,
+        "family": "Jersey 10",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 4,
+        "col": 9,
+        "font_id": 508,
+        "family": "Geist Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 2
+      },
+      {
+        "row": 4,
+        "col": 10,
+        "font_id": 1090,
+        "family": "Roboto Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 4,
+        "col": 11,
+        "font_id": 393,
+        "family": "Dosis",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 4,
+        "col": 12,
+        "font_id": 1138,
+        "family": "Saira Condensed",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 4,
+        "col": 13,
+        "font_id": 870,
+        "family": "M PLUS Code Latin",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 4,
+        "col": 14,
+        "font_id": 482,
+        "family": "Freeman",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 5,
+        "col": 0,
+        "font_id": 1196,
+        "family": "Rubik Glitch Pop",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 5,
+        "col": 1,
+        "font_id": 1306,
+        "family": "Tilt Prism",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 5,
+        "col": 2,
+        "font_id": 226,
+        "family": "Bitcount",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 5,
+        "col": 3,
+        "font_id": 1061,
+        "family": "Redaction 100",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 5,
+        "col": 4,
+        "font_id": 433,
+        "family": "Exile",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 5,
+        "col": 5,
+        "font_id": 931,
+        "family": "Oleo Script",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 5,
+        "col": 6,
+        "font_id": 486,
+        "family": "Fruktur",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 5,
+        "col": 7,
+        "font_id": 1362,
+        "family": "Winky Rough",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 5,
+        "col": 8,
+        "font_id": 1402,
+        "family": "Ubuntu Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 5,
+        "col": 9,
+        "font_id": 614,
+        "family": "Intel One Mono",
+        "category": "MONOSPACE",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 5,
+        "col": 10,
+        "font_id": 588,
+        "family": "IBM Plex Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 5,
+        "col": 11,
+        "font_id": 465,
+        "family": "Fira Sans Condensed",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 2
+      },
+      {
+        "row": 5,
+        "col": 12,
+        "font_id": 282,
+        "family": "Carrois Gothic",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 5,
+        "col": 13,
+        "font_id": 1148,
+        "family": "Sansita",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 5,
+        "col": 14,
+        "font_id": 631,
+        "family": "Jaini",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "font_id": 1135,
+        "family": "Rubik Maps",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 12
+      },
+      {
+        "row": 6,
+        "col": 1,
+        "font_id": 1110,
+        "family": "Rubik Dirt",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 6,
+        "col": 2,
+        "font_id": 449,
+        "family": "Fascinate",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 6,
+        "col": 3,
+        "font_id": 280,
+        "family": "Caprasimo",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 6,
+        "col": 4,
+        "font_id": 1190,
+        "family": "Sigmar",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 6,
+        "col": 5,
+        "font_id": 648,
+        "family": "Jomhuria",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 6,
+        "col": 6,
+        "font_id": 52,
+        "family": "Alatsi",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 6,
+        "col": 7,
+        "font_id": 1366,
+        "family": "Winky Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 6,
+        "col": 8,
+        "font_id": 1049,
+        "family": "Rambla",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 6,
+        "col": 9,
+        "font_id": 1231,
+        "family": "Source Code Pro",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 6,
+        "col": 10,
+        "font_id": 189,
+        "family": "Beiruti",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 6,
+        "col": 11,
+        "font_id": 1024,
+        "family": "PT Mono",
+        "category": "MONOSPACE",
+        "word": "ШРИФТ",
+        "hits": 5
+      },
+      {
+        "row": 6,
+        "col": 12,
+        "font_id": 1007,
+        "family": "Port Lligat Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 6,
+        "col": 13,
+        "font_id": 816,
+        "family": "Merienda",
+        "category": "HANDWRITING",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 6,
+        "col": 14,
+        "font_id": 889,
+        "family": "Mystery Quest",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 0,
+        "font_id": 1108,
+        "family": "Rubik Glitch",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 7,
+        "col": 1,
+        "font_id": 1106,
+        "family": "Rubik Gemstones",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 6
+      },
+      {
+        "row": 7,
+        "col": 2,
+        "font_id": 1124,
+        "family": "Rubik Spray Paint",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 7,
+        "col": 3,
+        "font_id": 1308,
+        "family": "Titan One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 7,
+        "col": 4,
+        "font_id": 708,
+        "family": "Lalezar",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 7,
+        "col": 5,
+        "font_id": 556,
+        "family": "Gurajada",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 0
+      },
+      {
+        "row": 7,
+        "col": 6,
+        "font_id": 556,
+        "family": "Gurajada",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 7,
+        "font_id": 334,
+        "family": "Convergence",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 8,
+        "font_id": 831,
+        "family": "Miriam Libre",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 7,
+        "col": 9,
+        "font_id": 779,
+        "family": "Mako",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 14
+      },
+      {
+        "row": 7,
+        "col": 10,
+        "font_id": 944,
+        "family": "Overlock",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 7,
+        "col": 11,
+        "font_id": 528,
+        "family": "Glegoo",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 7,
+        "col": 12,
+        "font_id": 1009,
+        "family": "Port Lligat Slab",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 7,
+        "col": 13,
+        "font_id": 697,
+        "family": "Kotta One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 7,
+        "col": 14,
+        "font_id": 591,
+        "family": "Griffy",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 8,
+        "col": 0,
+        "font_id": 620,
+        "family": "Isometra",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 8,
+        "col": 1,
+        "font_id": 1050,
+        "family": "Rammetto One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 8,
+        "col": 2,
+        "font_id": 390,
+        "family": "Darumadrop One",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 8,
+        "col": 3,
+        "font_id": 1301,
+        "family": "Tilt Warp",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 8,
+        "col": 4,
+        "font_id": 245,
+        "family": "Braah One",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 8,
+        "col": 5,
+        "font_id": 835,
+        "family": "Mitr",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 8,
+        "col": 6,
+        "font_id": 606,
+        "family": "Inder",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 8,
+        "col": 7,
+        "font_id": 1287,
+        "family": "Telex",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 8,
+        "col": 8,
+        "font_id": 60,
+        "family": "Alegreya Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 9
+      },
+      {
+        "row": 8,
+        "col": 9,
+        "font_id": 437,
+        "family": "Expletus Sans",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 8,
+        "col": 10,
+        "font_id": 452,
+        "family": "Fauna One",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 8,
+        "col": 11,
+        "font_id": 523,
+        "family": "Gentium Plus",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 0
+      },
+      {
+        "row": 8,
+        "col": 12,
+        "font_id": 1314,
+        "family": "Trykker",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 8,
+        "col": 13,
+        "font_id": 817,
+        "family": "Metamorphous",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 8,
+        "col": 14,
+        "font_id": 647,
+        "family": "Joan",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 9,
+        "col": 0,
+        "font_id": 372,
+        "family": "Days One",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 3
+      },
+      {
+        "row": 9,
+        "col": 1,
+        "font_id": 1169,
+        "family": "Sekuya",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 9,
+        "col": 2,
+        "font_id": 536,
+        "family": "Gluten",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 9,
+        "col": 3,
+        "font_id": 1083,
+        "family": "Righteous",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 9,
+        "col": 4,
+        "font_id": 883,
+        "family": "NATS",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 9,
+        "col": 5,
+        "font_id": 61,
+        "family": "Alan Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 9,
+        "col": 6,
+        "font_id": 622,
+        "family": "Istok Web",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 9,
+        "col": 7,
+        "font_id": 766,
+        "family": "Lunasima",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 9
+      },
+      {
+        "row": 9,
+        "col": 8,
+        "font_id": 1021,
+        "family": "Proza Libre",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 9,
+        "col": 9,
+        "font_id": 498,
+        "family": "Galdeano",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 9,
+        "col": 10,
+        "font_id": 978,
+        "family": "Philosopher",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 11
+      },
+      {
+        "row": 9,
+        "col": 11,
+        "font_id": 125,
+        "family": "Aref Ruqaa",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 9,
+        "col": 12,
+        "font_id": 802,
+        "family": "Mate",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 9,
+        "col": 13,
+        "font_id": 911,
+        "family": "Noto Serif",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 9,
+        "col": 14,
+        "font_id": 751,
+        "family": "Linden Hill",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 10,
+        "col": 0,
+        "font_id": 2,
+        "family": "Cherry Cream Soda",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 14
+      },
+      {
+        "row": 10,
+        "col": 1,
+        "font_id": 148,
+        "family": "Audiowide",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 10,
+        "col": 2,
+        "font_id": 729,
+        "family": "Lexend Mega",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 3,
+        "font_id": 487,
+        "family": "Funnel Display",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 10,
+        "col": 4,
+        "font_id": 920,
+        "family": "NTR",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 10,
+        "col": 5,
+        "font_id": 337,
+        "family": "Commissioner",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 6,
+        "font_id": 92,
+        "family": "Amiko",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 7,
+        "font_id": 907,
+        "family": "Noto Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 5
+      },
+      {
+        "row": 10,
+        "col": 8,
+        "font_id": 441,
+        "family": "Faculty Glyphic",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 10,
+        "col": 9,
+        "font_id": 194,
+        "family": "Bellota",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 2
+      },
+      {
+        "row": 10,
+        "col": 10,
+        "font_id": 851,
+        "family": "Montaga",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 10,
+        "col": 11,
+        "font_id": 91,
+        "family": "Amethysta",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 10,
+        "col": 12,
+        "font_id": 1264,
+        "family": "Sumana",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 10,
+        "col": 13,
+        "font_id": 357,
+        "family": "Crimson Text",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 10,
+        "col": 14,
+        "font_id": 353,
+        "family": "Crimson Pro",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 11,
+        "col": 0,
+        "font_id": 1339,
+        "family": "Unbounded",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 5
+      },
+      {
+        "row": 11,
+        "col": 1,
+        "font_id": 731,
+        "family": "Lexend Tera",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 11,
+        "col": 2,
+        "font_id": 1010,
+        "family": "Preahvihear",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 11,
+        "col": 3,
+        "font_id": 1335,
+        "family": "Varela",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 11,
+        "col": 4,
+        "font_id": 935,
+        "family": "Onest",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 2
+      },
+      {
+        "row": 11,
+        "col": 5,
+        "font_id": 232,
+        "family": "Blinker",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 11,
+        "col": 6,
+        "font_id": 830,
+        "family": "Miranda Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 11,
+        "col": 7,
+        "font_id": 123,
+        "family": "AR One Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 11,
+        "col": 8,
+        "font_id": 377,
+        "family": "Della Respira",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 11,
+        "col": 9,
+        "font_id": 127,
+        "family": "Arvo",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 11,
+        "col": 10,
+        "font_id": 929,
+        "family": "OFL Sorts Mill Goudy TT",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 11,
+        "col": 11,
+        "font_id": 1016,
+        "family": "Prociono",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 11,
+        "col": 12,
+        "font_id": 510,
+        "family": "Gelasio",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 11,
+        "col": 13,
+        "font_id": 1365,
+        "family": "Wittgenstein",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 11,
+        "col": 14,
+        "font_id": 632,
+        "family": "Jacques Francois",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 12,
+        "col": 0,
+        "font_id": 690,
+        "family": "Kodchasan",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 12,
+        "col": 1,
+        "font_id": 1294,
+        "family": "Tenor Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 1
+      },
+      {
+        "row": 12,
+        "col": 2,
+        "font_id": 77,
+        "family": "Almarai",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 12,
+        "col": 3,
+        "font_id": 461,
+        "family": "Finlandica Text",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 12,
+        "col": 4,
+        "font_id": 56,
+        "family": "Albert Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 12,
+        "col": 5,
+        "font_id": 824,
+        "family": "Metrophobic",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 12,
+        "col": 6,
+        "font_id": 1004,
+        "family": "Poppins",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 12,
+        "col": 7,
+        "font_id": 157,
+        "family": "Averia Libre",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 12,
+        "col": 8,
+        "font_id": 167,
+        "family": "Balthazar",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 1
+      },
+      {
+        "row": 12,
+        "col": 9,
+        "font_id": 233,
+        "family": "Bitter",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 13
+      },
+      {
+        "row": 12,
+        "col": 10,
+        "font_id": 1094,
+        "family": "Roboto Serif",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 12,
+        "col": 11,
+        "font_id": 308,
+        "family": "Charis SIL",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 7
+      },
+      {
+        "row": 12,
+        "col": 12,
+        "font_id": 72,
+        "family": "Alike",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 12,
+        "col": 13,
+        "font_id": 922,
+        "family": "Nuosu SIL",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 12,
+        "col": 14,
+        "font_id": 1126,
+        "family": "Rufina",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 13,
+        "col": 0,
+        "font_id": 784,
+        "family": "Mandali",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 21
+      },
+      {
+        "row": 13,
+        "col": 1,
+        "font_id": 1371,
+        "family": "Wix Madefor Text",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 13,
+        "col": 2,
+        "font_id": 553,
+        "family": "Google Sans",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 12
+      },
+      {
+        "row": 13,
+        "col": 3,
+        "font_id": 616,
+        "family": "Inter",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 12
+      },
+      {
+        "row": 13,
+        "col": 4,
+        "font_id": 846,
+        "family": "Momo Trust Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 13,
+        "col": 5,
+        "font_id": 1088,
+        "family": "Roboto Flex",
+        "category": "SANS_SERIF",
+        "word": "ШРИФТ",
+        "hits": 10
+      },
+      {
+        "row": 13,
+        "col": 6,
+        "font_id": 1277,
+        "family": "TASA Explorer",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 15
+      },
+      {
+        "row": 13,
+        "col": 7,
+        "font_id": 188,
+        "family": "Bellefair",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 13,
+        "col": 8,
+        "font_id": 16,
+        "family": "Roboto Slab",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 5
+      },
+      {
+        "row": 13,
+        "col": 9,
+        "font_id": 676,
+        "family": "Karma",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 5
+      },
+      {
+        "row": 13,
+        "col": 10,
+        "font_id": 246,
+        "family": "Brawler",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 13,
+        "col": 11,
+        "font_id": 34,
+        "family": "Abyssinica SIL",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 13,
+        "col": 12,
+        "font_id": 651,
+        "family": "Jomolhari",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 4
+      },
+      {
+        "row": 13,
+        "col": 13,
+        "font_id": 1241,
+        "family": "Sree Krushnadevaraya",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 13
+      },
+      {
+        "row": 13,
+        "col": 14,
+        "font_id": 856,
+        "family": "Monomakh",
+        "category": "DISPLAY",
+        "word": "ШРИФТ",
+        "hits": 8
+      },
+      {
+        "row": 14,
+        "col": 0,
+        "font_id": 1077,
+        "family": "Rethink Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 17
+      },
+      {
+        "row": 14,
+        "col": 1,
+        "font_id": 141,
+        "family": "Atkinson Hyperlegible Mono",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 11
+      },
+      {
+        "row": 14,
+        "col": 2,
+        "font_id": 1207,
+        "family": "Sniglet",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 14,
+        "col": 3,
+        "font_id": 565,
+        "family": "Hanken Grotesk",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 9
+      },
+      {
+        "row": 14,
+        "col": 4,
+        "font_id": 604,
+        "family": "Inclusive Sans",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 7
+      },
+      {
+        "row": 14,
+        "col": 5,
+        "font_id": 671,
+        "family": "Kanchenjunga",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 6
+      },
+      {
+        "row": 14,
+        "col": 6,
+        "font_id": 54,
+        "family": "Alata",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 14,
+        "col": 7,
+        "font_id": 1288,
+        "family": "Tenali Ramakrishna",
+        "category": "SANS_SERIF",
+        "word": "AB",
+        "hits": 2
+      },
+      {
+        "row": 14,
+        "col": 8,
+        "font_id": 652,
+        "family": "Josefin Slab",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 12
+      },
+      {
+        "row": 14,
+        "col": 9,
+        "font_id": 983,
+        "family": "Piazzolla",
+        "category": "SERIF",
+        "word": "ШРИФТ",
+        "hits": 6
+      },
+      {
+        "row": 14,
+        "col": 10,
+        "font_id": 1063,
+        "family": "Redaction 50",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 14,
+        "col": 11,
+        "font_id": 1067,
+        "family": "Redaction 20",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 10
+      },
+      {
+        "row": 14,
+        "col": 12,
+        "font_id": 1003,
+        "family": "Poltawski Nowy",
+        "category": "SERIF",
+        "word": "AB",
+        "hits": 8
+      },
+      {
+        "row": 14,
+        "col": 13,
+        "font_id": 480,
+        "family": "Emilys Candy",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 3
+      },
+      {
+        "row": 14,
+        "col": 14,
+        "font_id": 1034,
+        "family": "Purple Purse",
+        "category": "DISPLAY",
+        "word": "AB",
+        "hits": 18
+      }
+    ],
+    "seconds": 90.9
+  },
+  "notes": {
+    "word": "в датасете только заглавные буквы, поэтому в ячейках «AB» вместо «Ab»; «ШРИФТ» — для шрифтов с кириллицей",
+    "topographic_error": "соседи на прямоугольной сетке — 8 окружающих клеток (как в MiniSom)",
+    "sigma_for_other_sizes": "σ₀ = 7 · n / 15 для сетки n × n",
+    "cell_font": "в ячейке — ближайший к весам нейрона шрифт среди тех, для кого нейрон — BMU; для нейронов без попаданий (бледные ячейки) — ближайший шрифт вообще",
+    "training": "онлайн-обучение по одному примеру, η и σ убывают экспоненциально по итерациям"
+  }
+}

@@ -1,0 +1,17 @@
+# Локальный запуск веб-демо: docker compose up --build → http://localhost:5173
+services:
+  server:
+    build: { context: ., dockerfile: server/Dockerfile }
+    environment:
+      FONTGEN_CORS: "http://localhost:5173"   # CORS — только адрес фронтенда
+      # FONTGEN_MODEL: /app/checkpoints/vaegan/best.pt
+    volumes:
+      - ./data:/app/data:ro
+      - ./checkpoints:/app/checkpoints:ro
+    ports: ["8000:8000"]
+  web:
+    build: { context: ./web }
+    environment:
+      API_URL: "http://server:8000"
+    ports: ["5173:5173"]
+    depends_on: [server]

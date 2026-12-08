@@ -1,0 +1,25 @@
+# Генеративная модель букв-контуров по образцу SketchRNN (модуль «LSTM», часть б). Бюджет ~40 мин.
+name: stroke_lstm
+hidden: 512
+layers: 2
+n_mix: 5           # число компонент смеси гауссиан (MDN)
+char_emb: 32
+z_dim: 0           # 0 — без стиля; 128 — условие на μ условного VAE (checkpoints/cvae_base/best.pt)
+cvae_ckpt: checkpoints/cvae_base/best.pt
+style_refs: AHORS  # буквы-образцы для вектора стиля
+dropout: 0.1
+eps: 0.02
+max_len: 250
+include_extra: true
+batch_size: 128
+lr: 0.001
+lr_decay: 0.97     # множитель скорости обучения за эпоху
+grad_clip: 1.0
+epochs: 60
+steps_per_epoch: 400
+max_minutes: 40
+patience: 8
+tau: 0.4           # температура по умолчанию для обёртки-генератора
+raster: fixed      # нормирование растра: fixed (31 px на ед. em/2) или bbox
+fill: nonzero      # правило заливки: nonzero (как FreeType) или evenodd
+seed: 0

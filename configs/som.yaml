@@ -1,0 +1,20 @@
+# Карта Кохонена (SOM) шрифтов — своя реализация на NumPy (fontgen/models/som.py)
+name: som
+seed: 0
+root: data/processed/v1
+features: [pixels, style]   # style — μ энкодера условного VAE; пропускается, если нет чекпойнта
+n_components: 64            # PCA для pixels
+style_ckpt: checkpoints/cvae_base/best.pt
+rows: 15
+cols: 15
+topology: rect              # rect | hex
+epochs: 60
+lr: [0.5, 0.01]             # η: 0.5 → 0.01, экспоненциально
+sigma: [7.0, 1.0]           # σ: 7 → 1 для сетки 15×15; для других размеров σ₀ = 7 · размер / 15
+init_scale: 2.0             # PCA-инициализация: сетка на ±2 ст. отклонения по 1-й и 2-й компонентам
+snapshot_epochs: [0, 1, 5, 20, 60]
+grid_sizes: [8, 10, 15, 20]
+# слово в ячейке карты: в датасете только заглавные буквы, поэтому «AB» вместо «Ab»
+word_lat: [AB, AH]          # первое слово, все буквы которого есть в шрифте
+word_cyr: ШРИФТ             # для шрифтов с кириллицей
+n_shuffles: 20              # перестановки меток для базового уровня чистоты кластеров

@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #141517);
+  --panel: light-dark(#f4f4f2, #1d1f22);
+  --ink: light-dark(#111111, #ececec);
+  --muted: light-dark(#5b5b5b, #a5a5a5);
+  --line: light-dark(#d9d9d4, #33363b);
+  --accent: #1d2bd8;
+  font: 16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+.page { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 16px) 64px; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 8px 0; letter-spacing: -0.02em; }
+h2 { font-size: 20px; margin: 18px 0 10px; }
+.lead { color: var(--muted); max-width: 70ch; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-top: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 12px; }
+.row.between { justify-content: space-between; align-items: center; }
+button, select, input { font: inherit; color: var(--ink); }
+button, select, input:not([type=range]) { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0 14px; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .6; cursor: default; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button[aria-selected=true] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.font-pick { display: grid; gap: 10px; margin-top: 12px; }
+.font-list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.font-list button { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 6px 10px; }
+.font-list button.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.font-list img { width: 56px; height: 28px; background: #fff; border-radius: 4px; }
+.font-list small { display: block; color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+figure { margin: 0; display: grid; gap: 2px; justify-items: center; }
+figcaption { font-size: 13px; color: var(--muted); }
+figure img, .real { width: 100%; aspect-ratio: 1; background: #fff; border-radius: 6px; image-rendering: auto; }
+.real { opacity: .75; }
+.real.none { display: grid; place-items: center; font-size: 13px; color: #888; border: 1px dashed var(--line); background: transparent; }
+.hint { color: var(--muted); font-size: 14px; }
+.error { color: #c62828; font-weight: 600; }
+.wide { width: 100%; }
+.line { display: block; max-width: 100%; margin-top: 10px; background: #fff; border-radius: 6px; }
+.prep { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+.prep img { width: 48px; height: 48px; background: #fff; border-radius: 4px; }
+.upload { display: grid; gap: 10px; margin-top: 12px; }
+.uploads { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.uploads li { display: flex; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.uploads img { width: 56px; height: 56px; object-fit: contain; background: #fff; }
+.uploads input { width: 48px; text-align: center; }
+.draw { display: flex; flex-wrap: wrap; gap: 12px; align-items: start; }
+.draw canvas { width: 192px; height: 192px; border: 1px solid var(--line); border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; }
+.draw > div { display: flex; flex-direction: column; gap: 8px; }
+.interp { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.interp img { width: 80px; height: 80px; background: #fff; border-radius: 6px; }
+@media (max-width: 600px) { .grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } }

@@ -1,0 +1,14 @@
+# Классификатор гарнитур, вход — 8 букв (cyr)
+name: judge_style_cyr
+task: typeface
+alphabet: cyr
+seed: 0
+epochs: 80
+batch_size: 64
+lr: 0.001
+weight_decay: 0.0001
+dropout: 0.4
+augment: true
+class_weights: true
+patience: 15
+num_workers: 2

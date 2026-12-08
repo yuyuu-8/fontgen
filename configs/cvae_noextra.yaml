@@ -1,0 +1,20 @@
+# Контроль к то же, что cvae_base, но без доп. начертаний
+name: cvae_noextra
+include_extra: false
+epochs: 60
+steps_per_epoch: 500
+batch_size: 64
+lr: 0.0002
+beta_max: 1.0
+kl_anneal_epochs: 10
+l1_weight: 0.0
+k_min: 1
+k_max: 5
+t: 8
+p_cross: 0.5
+augment: true
+inject_char: false
+z_dim: 128
+patience: 10
+num_workers: 4
+seed: 0

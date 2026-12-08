@@ -1,0 +1,14 @@
+# МСП-классификатор символов, вход 32×32
+name: mlp_char
+task: mlp
+seed: 0
+epochs: 30
+batch_size: 256
+lr: 0.001
+hidden: [512, 256]
+activation: relu
+dropout: 0.3
+batchnorm: false
+augment: false
+patience: 6
+num_workers: 2

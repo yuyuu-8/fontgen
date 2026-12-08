@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+/data/
+/checkpoints/
+.DS_Store
+.ipynb_checkpoints/
+web/node_modules/
+web/dist/
+
+# локальные материалы, не для публикации
+/logs/
+/docs/decisions.md
+experiments/__pycache__/
+*.egg-info/
+
+# промежуточные результаты — до финальных прогонов
+reports/figures/cvae_base_*
+reports/figures/interp_*
+reports/figures/dae_*
+reports/interpolation_*.json
+reports/dae_results.json

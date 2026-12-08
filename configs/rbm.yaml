@@ -1,0 +1,42 @@
+# RBM на глифах 28×28 (experiments/rbm.py, fontgen/models/rbm.py)
+name: rbm
+seed: 0
+root: data/processed/v1        # для отладки: --root data/mini
+size: 28                        # 64×64 → 28×28 (area), 784 видимых нейрона
+threshold: 0.5                  # бинаризация {0, 1}
+num_threads: 4                  # только CPU (MPS занят другими моделями)
+gibbs_steps: 1000               # длина цепи Гиббса при генерации
+chain_init: bias                # старт цепи: bias — Bernoulli(σ(a)), uniform — Bernoulli(0.5)
+
+# --- исследование на отдельных символах ---------------------------------------------------
+explore_chars: "AЖ"            # латинская (≈1100 глифов) и кириллическая (≈170 глифов)
+explore_hidden: 256
+explore_epochs: 50
+n_samples: 64                   # сэмплов на вариант (точность судьи и разнообразие)
+variants:                       # влияние k: CD-1, CD-10, PCD (остальное — из train)
+  CD-1:          {k: 1,  persistent: false, lr: 0.05, momentum_final: 0.9}
+  CD-10:         {k: 10, persistent: false, lr: 0.05, momentum_final: 0.9}
+  PCD:           {k: 1,  persistent: true,  lr: 0.01, momentum_final: 0.9}
+  "PCD, μ=0.5":  {k: 1,  persistent: true,  lr: 0.01, momentum_final: 0.5}
+hidden_sizes: [64, 128, 256, 500]
+n_weight_images: 64
+weights_variant: "PCD, μ=0.5"   # чьи веса рисовать (совпадает с методом итогового набора)
+denoise_noise: [0.05, 0.1, 0.2]
+denoise_steps: 1                # шагов v → h → v при очистке от шума
+
+# --- набор RBM на все 61 символ (RBMGenerator) ---------------------------------------------
+# PCD с моментом 0.5 на всём обучении: при 0.9 постоянные цепи «замерзают» и сэмплы почти одинаковы
+# (см. rbm_results.json → explore → diversity); CD-1/CD-10 дают жирные размытые сэмплы из случайного старта.
+n_hidden: 256
+train:
+  epochs: 50
+  lr: 0.01
+  batch_size: 64
+  k: 1
+  persistent: true
+  momentum_initial: 0.5
+  momentum_final: 0.5
+  momentum_switch: 5
+  weight_decay: 0.0001
+checkpoint: checkpoints/rbm_all/best.pt
+samples_per_char: 20            # для точности судьи на сгенерированных буквах

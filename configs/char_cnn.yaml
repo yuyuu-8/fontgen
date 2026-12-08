@@ -1,0 +1,12 @@
+# CNN-классификатор символов — будущий «судья» (GlyphJudge)
+name: judge_char_cnn
+task: char_cnn
+seed: 0
+epochs: 25
+batch_size: 256
+lr: 0.001
+weight_decay: 0.0001
+dropout: 0.3
+augment: true
+patience: 6
+num_workers: 4

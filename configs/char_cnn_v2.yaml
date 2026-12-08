@@ -1,0 +1,15 @@
+# Судья символов v2: веса классов по частоте, label smoothing, 40 эпох
+name: judge_char_cnn_v2
+task: char_cnn
+seed: 0
+epochs: 40
+batch_size: 256
+lr: 0.001
+weight_decay: 0.0001
+dropout: 0.3
+augment: true
+patience: 10
+num_workers: 4
+class_weights: true
+class_weight_power: 0.5
+label_smoothing: 0.05

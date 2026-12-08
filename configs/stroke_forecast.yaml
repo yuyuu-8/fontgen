@@ -1,0 +1,23 @@
+# Прогноз следующих шагов контура (модуль «LSTM», часть а). Бюджет всего обучения ~15 мин.
+name: stroke_forecast
+models: [lstm, gru, rnn, mlp]   # + базовые repeat / linear (без обучения)
+hidden: 256
+layers: 2
+dropout: 0.0
+window: 8          # МСП: окно из 8 последних шагов
+mlp_hidden: 256
+mlp_layers: 3
+eps: 0.02          # допуск РДП в единицах em/2 (= 0.01 em)
+max_len: 250
+include_extra: true
+batch_size: 128
+lr: 0.001
+grad_clip: 1.0
+epochs: 20
+steps_per_epoch: 300
+max_minutes: 3.5   # на одну модель (4 модели ≈ 14 мин)
+patience: 4
+horizons: [1, 5, 20]
+eval_split: test
+eval_max_items: 4000  # глифов теста для оценки прогнозов
+seed: 0

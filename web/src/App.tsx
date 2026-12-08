@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api, png, type Font, type Glyphs, type Target } from "./api";
+
+const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const CYRILLIC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯІЎ";
+const DEFAULT_TEXT = "ШРЫФТ ДЛЯ БЕЛАРУСІ";
+const CATEGORY: Record<string, string> = {
+  SERIF: "с засечками", SANS_SERIF: "без засечек", DISPLAY: "акцидентный", HANDWRITING: "рукописный", MONOSPACE: "моноширинный",
+};
+
+type Upload = { id: number; char: string; data: string };
+type Result = { glyphs: Glyphs; real?: Record<string, string | null>; source: string };
+
+export default function App() {
+  const [fonts, setFonts] = useState<Font[]>([]);
+  const [mode, setMode] = useState<"font" | "upload">("font");
+  const [fontId, setFontId] = useState<number | null>(null);
+  const [refs, setRefs] = useState("AHORS");
+  const [target, setTarget] = useState<Target>("cyrillic");
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [result, setResult] = useState<Result | null>(null);
+  const [preprocessed, setPreprocessed] = useState<Glyphs | null>(null);
+  const [text, setText] = useState(DEFAULT_TEXT);
+  const [textPng, setTextPng] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    api.fonts().then((f) => { setFonts(f); setFontId(f.find((x) => x.has_cyrillic)?.id ?? f[0]?.id ?? null); }).catch((e) => setError(e.message));
+  }, []);
+
+  const shown = useMemo(() => fonts.filter((f) => f.name.toLowerCase().includes(query.toLowerCase())), [fonts, query]);
+  const chars = target === "latin" ? LATIN : target === "cyrillic" ? CYRILLIC : LATIN + CYRILLIC;
+
+  async function run<T>(fn: () => Promise<T>): Promise<T | undefined> {
+    setBusy(true); setError(null);
+    try { return await fn(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  }
+
+  async function generate() {
+    if (mode === "font" && fontId !== null) {
+      const r = await run(() => api.fromFont(fontId, refs, target));
+      if (r) { setResult({ glyphs: r.glyphs, real: r.real, source: fonts.find((f) => f.id === fontId)?.name ?? "" }); setPreprocessed(null); }
+    } else if (mode === "upload") {
+      const items = uploads.filter((u) => u.char && u.data);
+      if (!items.length) { setError("Добавьте хотя бы одну букву и укажите, какая это буква"); return; }
+      const r = await run(() => api.fromImages(items.map(({ char, data }) => ({ char, data })), target));
+      if (r) { setResult({ glyphs: r.glyphs, source: "ваши буквы" }); setPreprocessed(r.preprocessed); }
+    }
+  }
+
+  useEffect(() => {
+    if (!result) return;
+    const need = [...new Set(text.toUpperCase().replace(/ /g, ""))];
+    const missing = need.filter((c) => !result.glyphs[c]);
+    if (missing.length) { setTextPng(null); return; }
+    api.renderText(result.glyphs, text).then((r) => setTextPng(r.png)).catch(() => setTextPng(null));
+  }, [result, text]);
+
+  async function download() {
+    if (!result) return;
+    const blob = await run(() => api.zip(result.glyphs));
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "glyphs.zip";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  return (
+    <div className="page">
+      <header>
+        <h1>Генерация кириллицы по нескольким буквам шрифта</h1>
+        <p className="lead">Модель смотрит на 1–5 букв шрифта, сжимает их стиль в вектор и рисует остальные буквы. Результат — черновик для дизайнера, а не готовый файл шрифта.</p>
+      </header>
+
+      <section className="panel controls">
+        <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={mode === "font"} onClick={() => setMode("font")}>Шрифт из тестовой выборки</button>
+          <button role="tab" aria-selected={mode === "upload"} onClick={() => setMode("upload")}>Свои буквы</button>
+        </div>
+
+        {mode === "font" ? (
+          <div className="font-pick">
+            <input id="font-search" placeholder="Поиск по названию" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <ul className="font-list">
+              {shown.map((f) => (
+                <li key={f.id}>
+                  <button className={f.id === fontId ? "sel" : ""} onClick={() => setFontId(f.id)}>
+                    <img src={png(f.preview)} alt="" />
+                    <span>{f.name}<small>{CATEGORY[f.category] ?? f.category}{f.has_cyrillic ? " · есть кириллица" : ""}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <label>Буквы-образцы <input id="refs" value={refs} maxLength={5} onChange={(e) => setRefs(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))} /></label>
+          </div>
+        ) : (
+          <Uploader uploads={uploads} setUploads={setUploads} />
+        )}
+
+        <div className="row">
+          <label>Что сгенерировать
+            <select id="target" value={target} onChange={(e) => setTarget(e.target.value as Target)}>
+              <option value="cyrillic">Кириллицу (35 букв)</option>
+              <option value="latin">Латиницу (26 букв)</option>
+              <option value="all">Всё (61 буква)</option>
+            </select>
+          </label>
+          <button className="primary" disabled={busy} onClick={generate}>{busy ? "Генерация…" : "Сгенерировать"}</button>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+      </section>
+
+      {result && (
+        <section className="panel">
+          <div className="row between">
+            <h2>Алфавит: {result.source}</h2>
+            <button onClick={download}>Скачать PNG архивом</button>
+          </div>
+          {preprocessed && (
+            <div className="prep"><span>Как модель видит ваши буквы:</span>{Object.entries(preprocessed).map(([c, b]) => <img key={c} src={png(b)} alt={c} title={c} />)}</div>
+          )}
+          <div className="grid">
+            {chars.split("").map((c) => (
+              <figure key={c}>
+                <figcaption>{c}</figcaption>
+                {result.glyphs[c] && <img src={png(result.glyphs[c])} alt={`${c} сгенерированная`} />}
+                {result.real && (result.real[c] ? <img className="real" src={png(result.real[c]!)} alt={`${c} настоящая`} /> : <div className="real none">нет</div>)}
+              </figure>
+            ))}
+          </div>
+          {result.real && <p className="hint">Верхняя строка — генерация, нижняя — настоящие буквы шрифта.</p>}
+
+          <h2>Строка текста</h2>
+          <input id="sample-text" className="wide" value={text} onChange={(e) => setText(e.target.value.toUpperCase())} />
+          {textPng ? <img className="line" src={png(textPng)} alt={text} /> : <p className="hint">Для строки нужны все её буквы: выберите «Всё» или уберите недостающие символы.</p>}
+        </section>
+      )}
+
+      <Interpolation fonts={fonts} />
+    </div>
+  );
+}
+
+function Uploader({ uploads, setUploads }: { uploads: Upload[]; setUploads: (u: Upload[]) => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(false);
+  const [drawChar, setDrawChar] = useState("A");
+
+  useEffect(() => { clear(); }, []);
+  function clear() {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 256, 256);
+  }
+  function pos(e: React.PointerEvent) {
+    const r = canvas.current!.getBoundingClientRect();
+    return [((e.clientX - r.left) * 256) / r.width, ((e.clientY - r.top) * 256) / r.height];
+  }
+  function down(e: React.PointerEvent) {
+    drawing.current = true;
+    const ctx = canvas.current!.getContext("2d")!;
+    const [x, y] = pos(e);
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineWidth = 16; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#000";
+  }
+  function move(e: React.PointerEvent) {
+    if (!drawing.current) return;
+    const ctx = canvas.current!.getContext("2d")!;
+    const [x, y] = pos(e);
+    ctx.lineTo(x, y); ctx.stroke();
+  }
+  function addFiles(files: FileList | null) {
+    if (!files) return;
+    const next = [...uploads];
+    Array.from(files).slice(0, 5 - uploads.length).forEach((f, i) => {
+      const reader = new FileReader();
+      const guess = f.name.match(/^([A-Za-z])[^A-Za-z]/)?.[1]?.toUpperCase() ?? "";
+      reader.onload = () => {
+        next.push({ id: Date.now() + i, char: guess, data: reader.result as string });
+        setUploads([...next]);
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  function addDrawing() {
+    if (uploads.length >= 5) return;
+    setUploads([...uploads, { id: Date.now(), char: drawChar, data: canvas.current!.toDataURL("image/png") }]);
+    clear();
+  }
+  return (
+    <div className="upload">
+      <p className="hint">Загрузите 1–5 изображений латинских заглавных букв одного шрифта (лучше A, H, O, R, S) и укажите, какая буква на каждом. Можно нарисовать букву мышью.</p>
+      <input id="files" type="file" accept="image/*" multiple onChange={(e) => addFiles(e.target.files)} disabled={uploads.length >= 5} />
+      <ul className="uploads">
+        {uploads.map((u) => (
+          <li key={u.id}>
+            <img src={u.data} alt="" />
+            <input aria-label="какая это буква" value={u.char} maxLength={1}
+              onChange={(e) => setUploads(uploads.map((x) => (x.id === u.id ? { ...x, char: e.target.value.toUpperCase() } : x)))} />
+            <button aria-label="убрать" onClick={() => setUploads(uploads.filter((x) => x.id !== u.id))}>×</button>
+          </li>
+        ))}
+      </ul>
+      <div className="draw">
+        <canvas ref={canvas} width={256} height={256} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drawing.current = false)} onPointerLeave={() => (drawing.current = false)} />
+        <div>
+          <label>Буква <input id="draw-char" value={drawChar} maxLength={1} onChange={(e) => setDrawChar(e.target.value.toUpperCase())} /></label>
+          <button onClick={addDrawing} disabled={uploads.length >= 5}>Добавить рисунок</button>
+          <button onClick={clear}>Очистить</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Interpolation({ fonts }: { fonts: Font[] }) {
+  const [a, setA] = useState<number | null>(null);
+  const [b, setB] = useState<number | null>(null);
+  const [chars, setChars] = useState("ШРЫФТ");
+  const [grid, setGrid] = useState<Glyphs[] | null>(null);
+  const [step, setStep] = useState(0);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (fonts.length > 1 && a === null) { setA(fonts[0].id); setB(fonts[Math.floor(fonts.length / 2)].id); }
+  }, [fonts, a]);
+  async function load() {
+    if (a === null || b === null) return;
+    setErr(null);
+    try { const r = await api.interpolate(a, b, 9, chars); setGrid(r.grid); setStep(0); } catch (e) { setErr((e as Error).message); }
+  }
+  return (
+    <section className="panel">
+      <h2>Интерполяция между двумя шрифтами</h2>
+      <div className="row">
+        <select id="font-a" value={a ?? ""} onChange={(e) => setA(+e.target.value)}>{fonts.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
+        <span>→</span>
+        <select id="font-b" value={b ?? ""} onChange={(e) => setB(+e.target.value)}>{fonts.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
+        <input id="interp-chars" value={chars} maxLength={12} onChange={(e) => setChars(e.target.value.toUpperCase())} />
+        <button onClick={load}>Построить</button>
+      </div>
+      {err && <p className="error">{err}</p>}
+      {grid && (
+        <>
+          <input id="interp-step" className="wide" type="range" min={0} max={grid.length - 1} value={step} onChange={(e) => setStep(+e.target.value)} />
+          <div className="interp">{chars.split("").map((c, i) => grid[step][c] && <img key={i} src={png(grid[step][c])} alt={c} />)}</div>
+          <p className="hint">Шаг {step + 1} из {grid.length}: доля второго шрифта {Math.round((step / (grid.length - 1)) * 100)}%</p>
+        </>
+      )}
+    </section>
+  );
+}
