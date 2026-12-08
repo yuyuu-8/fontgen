@@ -38,12 +38,19 @@ def main() -> None:
     uniq = np.array([p["unique"] for p in pairs])
     rng = np.random.default_rng(0)
     boot = [per[rng.integers(0, len(per), len(per))].mean() for _ in range(5000)]
-    res = {"version": version, "respondents": len(per), "skipped_other_versions": skipped,
+    groups = np.array([p.get("group", "all") for p in pairs])
+    by_group = {}
+    for g in sorted(set(groups)):
+        pg = x[:, groups == g].mean(1)
+        by_group[g] = {"pairs": int((groups == g).sum()), "accuracy_mean": float(pg.mean()),
+                       "t_test_vs_0.5_p": float(ttest_1samp(pg, 0.5).pvalue) if len(pg) > 1 else None}
+    res = {"version": version, "by_group": by_group,
+           "primary": "text — основная гипотеза (отличима ли форма на текстовых шрифтах); deco — описательно", "respondents": len(per), "skipped_other_versions": skipped,
            "accuracy_mean": float(per.mean()), "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
            "t_test_vs_0.5_p": float(ttest_1samp(per, 0.5).pvalue) if len(per) > 1 else None,
            "accuracy_unique": float(x[:, uniq].mean()), "accuracy_other": float(x[:, ~uniq].mean()),
            "per_respondent": per.round(3).tolist(),
-           "note": "≈0.5 — неотличимо; выше 0.5 — подделку узнают. Нужно ≥ 10 респондентов."}
+           "note": "≈0.5 — неотличимо; отклонение в любую сторону — отличимо (ниже 0.5 — настоящие кажутся подделкой). Нужно ≥ 10 респондентов."}
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 

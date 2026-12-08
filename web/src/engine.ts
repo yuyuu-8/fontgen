@@ -139,8 +139,21 @@ async function decode(zs: Float32Array[], chars: string): Promise<Float32Array[]
   return zs.map((_, s) => [...chars].map((_, j) => img.subarray((s * t + j) * N, (s * t + j + 1) * N)));
 }
 
-const toGlyphs = (chars: string, imgs: ArrayLike<number>[]): Glyphs =>
-  Object.fromEntries([...chars].map((c, j) => [c, inkToUrl(imgs[j])]));
+// плавная бинаризация выхода модели (k выбран на val, см. model.json → sharpen_k)
+let sharpK: Promise<number> | null = null;
+const getSharpK = () => (sharpK ??= getJson<{ sharpen_k?: number }>("model.json").then((m) => m.sharpen_k ?? 0).catch(() => 0));
+function sharpen(img: ArrayLike<number>, k: number): Float32Array {
+  const out = new Float32Array(img.length);
+  if (!k) { out.set(Array.from(img)); return out; }
+  const sg = (x: number) => 1 / (1 + Math.exp(-x));
+  const lo = sg(-0.5 * k), hi = sg(0.5 * k);
+  for (let i = 0; i < img.length; i++) out[i] = (sg((img[i] - 0.5) * k) - lo) / (hi - lo);
+  return out;
+}
+async function toGlyphs(chars: string, imgs: ArrayLike<number>[]): Promise<Glyphs> {
+  const k = await getSharpK();
+  return Object.fromEntries([...chars].map((c, j) => [c, inkToUrl(sharpen(imgs[j], k))]));
+}
 
 function slerp(a: Float32Array, b: Float32Array, t: number): Float32Array {
   const norm = (v: Float32Array) => Math.hypot(...v);
@@ -172,7 +185,7 @@ export const api = {
     const chars = TARGETS[target];
     const [gen] = await decode([mu], chars);
     const real = Object.fromEntries([...chars].map((c) => [c, f.mask[CHARSET.indexOf(c)] === "1" ? inkToUrl(a[CHARSET.indexOf(c)]) : null]));
-    return { glyphs: toGlyphs(chars, gen), real, refs: letters.join("") };
+    return { glyphs: await toGlyphs(chars, gen), real, refs: letters.join("") };
   },
 
   async fromImages(images: { char: string; data: string }[], target: Target) {
@@ -187,7 +200,7 @@ export const api = {
     const mu = await encode(glyphs, items.map((i) => i.charId));
     const chars = TARGETS[target];
     const [gen] = await decode([mu], chars);
-    return { glyphs: toGlyphs(chars, gen), preprocessed: Object.fromEntries(items.map((it, k) => [CHARSET[it.charId], inkToUrl(glyphs[k])])) };
+    return { glyphs: await toGlyphs(chars, gen), preprocessed: Object.fromEntries(items.map((it, k) => [CHARSET[it.charId], inkToUrl(glyphs[k])])) };
   },
 
   async interpolate(fontA: number, fontB: number, steps: number, chars: string) {
@@ -199,7 +212,7 @@ export const api = {
     const ok = [...chars.toUpperCase()].filter((c) => CHARSET.includes(c)).join("");
     const ts = Array.from({ length: steps }, (_, i) => i / (steps - 1));
     const out = await decode(ts.map((t) => slerp(za, zb, t)), ok);
-    return { steps: ts, chars: ok, grid: out.map((row) => toGlyphs(ok, row)) };
+    return { steps: ts, chars: ok, grid: await Promise.all(out.map((row) => toGlyphs(ok, row))) };
   },
 
   async renderText(glyphs: Glyphs, text: string): Promise<{ png: string }> {

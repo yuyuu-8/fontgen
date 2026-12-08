@@ -30,10 +30,16 @@ from fontgen.viz import save_fig  # noqa: E402
 REPORTS = PROJECT_ROOT / "reports"
 NAMES_RU = {"copy_twin": "копия двойника", "nearest_font": "ближайший шрифт", "cvae_base": "условный VAE",
             "vaegan": "VAE-GAN", "rbm": "RBM", "stroke_lstm_base": "LSTM по штрихам",
-            "stroke_lstm_style": "LSTM по штрихам + z", "cvae_inject": "условный VAE + символ"}
+            "stroke_lstm_style": "LSTM по штрихам + z", "cvae_inject": "условный VAE + символ",
+            "cvae_base+sharp8": "VAE + бинаризация", "cvae_noextra": "VAE без доп. начертаний"}
 
 
 def load_generator(name: str, device):
+    if "+sharp" in name:  # например cvae_base+sharp8 — выход после плавной бинаризации
+        from fontgen.postprocess import Sharpened
+
+        base, k = name.split("+sharp")
+        return Sharpened(load_generator(base, device), float(k))
     if name == "copy_twin":
         return CopyTwinBaseline()
     if name == "nearest_font":
@@ -148,7 +154,7 @@ def main() -> None:
     # лучшая обученная модель (не базовый метод) — по SSIM на уникальной кириллице: точность символов
     # обманывается средним глифом «копии двойника»
     u = new[(new.K == 5) & (new.scenario == "lat2cyr") & (new.subset == "unique") & (new.metric == "ssim")
-            & ~new.model.isin(["copy_twin", "nearest_font"])]
+            & ~new.model.isin(["copy_twin", "nearest_font"]) & ~new.model.str.contains("sharp")]
     if not u.empty:
         best = u.sort_values("value").model.iloc[-1]
         pl = per_letter(newg, best)

@@ -18,6 +18,7 @@ from PIL import Image
 from fontgen.data.charsets import CHARSET, EVAL_REFS, ids
 from fontgen.data.loaders import load_arrays
 from fontgen.models.cvae import FontCVAE
+from fontgen.postprocess import sharpen
 from fontgen.preprocess import glyph_stats
 from fontgen.utils import CKPT_ROOT, PROJECT_ROOT, load_checkpoint
 
@@ -88,9 +89,24 @@ def export_fonts(out: Path) -> int:
     return len(meta)
 
 
-def export_blind(ckpt: Path, out: Path, n: int = 30, seed: int = 0) -> int:
-    """Слепой тест: n пар «настоящая / сгенерированная» кириллическая буква тестовых шрифтов (образцы A H O R S).
-    Половина пар — уникальные кириллические буквы, половина — остальные кириллические. Сторона — случайная."""
+BLIND_PROTOCOL = "v2: 20 текстовых + 10 декоративных пар; порог 0.5 и gaussian σ=0.6 у обеих букв"
+SHARPEN_K = 8.0  # плавная бинаризация выхода генератора; k выбран на val (reports/sharpen_val.json)
+TEXT_CATEGORIES = {"SERIF", "SANS_SERIF", "MONOSPACE"}
+
+
+def render_blind(ink: np.ndarray, sigma: float = 0.6) -> np.ndarray:
+    """Порог 0.5 и гауссово сглаживание с одинаковой σ — одинаковые края у настоящей и сгенерированной буквы."""
+    from scipy.ndimage import gaussian_filter
+
+    return gaussian_filter((ink >= 0.5).astype(np.float32), sigma)
+
+
+def export_blind(ckpt: Path, out: Path, n_text: int = 20, n_deco: int = 10, seed: int = 0) -> int:
+    """Слепой тест: пары «настоящая / сгенерированная» кириллическая буква тестовых шрифтов (образцы A H O R S).
+
+    Стратификация: n_text пар из текстовых шрифтов (основная гипотеза) и n_deco из декоративных/рукописных
+    (описательно). В каждой группе половина — уникальные кириллические буквы. Обе буквы пары проходят
+    одинаковую отрисовку (плавная бинаризация с SHARPEN_K), чтобы сравнивалась форма, а не резкость."""
     import base64
     import io
 
@@ -105,13 +121,15 @@ def export_blind(ckpt: Path, out: Path, n: int = 30, seed: int = 0) -> int:
     rng = np.random.default_rng(seed)
     other = [c for c in CYRILLIC_IDS if c not in UNIQUE_CYR_IDS]
     pairs = []
-    for k in range(n):
-        pool = UNIQUE_CYR_IDS if k < n // 2 else other
-        while True:
-            f, c = int(rng.choice(t.font_id)), int(rng.choice(pool))
-            if mask[f, c] and (f, c) not in {(p["f"], p["c"]) for p in pairs}:
-                break
-        pairs.append({"f": f, "c": c})
+    for group, n, fonts in (("text", n_text, t[t.category.isin(TEXT_CATEGORIES)].font_id.to_numpy()),
+                            ("deco", n_deco, t[~t.category.isin(TEXT_CATEGORIES)].font_id.to_numpy())):
+        for k in range(n):
+            pool = UNIQUE_CYR_IDS if k < n // 2 else other
+            while True:
+                f, c = int(rng.choice(fonts)), int(rng.choice(pool))
+                if mask[f, c] and (f, c) not in {(p["f"], p["c"]) for p in pairs}:
+                    break
+            pairs.append({"f": f, "c": c, "group": group})
 
     def b64(a):
         buf = io.BytesIO()
@@ -123,21 +141,20 @@ def export_blind(ckpt: Path, out: Path, n: int = 30, seed: int = 0) -> int:
         for p in pairs:
             r = torch.from_numpy(images[p["f"], ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
             g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [p["c"]])[0, 0, 0].numpy()
-            # без «технических» подсказок: контраст растянут так, что самый тёмный пиксель чёрный, как у настоящих;
-            # фон ниже 0.04 обнулён у обеих букв пары. Различать остаётся форму и резкость.
-            g = g / max(float(g.max()), 1e-6)
-            real_ink = images[p["f"], p["c"]].astype(np.float32) / 255
-            g[g < 0.04] = 0.0
-            real_ink[real_ink < 0.04] = 0.0
+            # одинаковая отрисовка обеих букв: порог 0.5 и одинаковое лёгкое сглаживание краёв —
+            # сравнивается форма, а не резкость (размытость модели иначе выдаёт подделку)
+            g = render_blind(g / max(float(g.max()), 1e-6))
+            real_ink = render_blind(images[p["f"], p["c"]].astype(np.float32) / 255)
             fake, real = b64(255 * (1 - g)), b64(255 * (1 - real_ink))
             fake_left = bool(rng.random() < 0.5)
-            rows.append({"char": CHARSET[p["c"]], "unique": p["c"] in UNIQUE_CYR_IDS,
+            rows.append({"char": CHARSET[p["c"]], "unique": p["c"] in UNIQUE_CYR_IDS, "group": p["group"],
                          "left": fake if fake_left else real, "right": real if fake_left else fake,
                          "fake": "left" if fake_left else "right"})
     rng.shuffle(rows)
     import hashlib
 
-    version = hashlib.sha256(ckpt.read_bytes()).hexdigest()[:8]  # новая модель → новый набор пар и ответов
+    # новая модель или новый протокол (состав пар, отрисовка) → новая версия, старые ответы не засчитываются
+    version = hashlib.sha256(ckpt.read_bytes() + BLIND_PROTOCOL.encode()).hexdigest()[:8]
     (out / "blind.json").write_text(json.dumps({"version": version, "pairs": rows}, ensure_ascii=False), encoding="utf-8")
     return len(rows)
 
@@ -152,6 +169,7 @@ def main() -> None:
     ckpt = Path(a.model) if a.model else next(p for p in (CKPT_ROOT / "vaegan" / "best.pt", CKPT_ROOT / "cvae_base" / "best.pt")
                                                if p.exists())
     info = export_models(ckpt.resolve(), out)
+    info["sharpen_k"] = SHARPEN_K
     info["fonts"] = export_fonts(out)
     info["blind_pairs"] = export_blind(ckpt.resolve(), out)
     (out / "glyph_stats.json").write_text(json.dumps(glyph_stats()), encoding="utf-8")
