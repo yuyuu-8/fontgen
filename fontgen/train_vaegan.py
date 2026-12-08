@@ -151,8 +151,9 @@ def select_best_epoch(name: str, log=None, every: int = 2) -> dict:
     epochs = sorted(ckpt_dir.glob("epoch_*.pt"))
     for p in epochs[every - 1::every] if len(epochs) > every else epochs:
         ck = load_checkpoint(p)
-        g = FontCVAE(z_dim=ck["config"].get("z_dim", 128))
+        g = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False))
         g.load_state_dict(ck["state_dict"])
+        g = g.to(get_device())  # evaluate_generation подаёт входы на то же устройство
         r = evaluate_generation(g, judge, split="val", ks=(5,), n_boot=10, model_name=p.stem)
         v = r.set_index(["scenario", "subset", "metric"]).value
         scores[p.name] = float(v[("lat2cyr", "unique", "char_acc")] + v[("lat2cyr", "unique", "ssim")]
