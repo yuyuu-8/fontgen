@@ -1,0 +1,126 @@
+{
+  "worst": [
+    {
+      "font_id": 1114,
+      "ssim": 0.5096895302474727,
+      "char_acc": 0.37142857142857144,
+      "family": "Rubik Lines"
+    },
+    {
+      "font_id": 570,
+      "ssim": 0.5546058123002172,
+      "char_acc": 0.4,
+      "family": "Great Vibes"
+    },
+    {
+      "font_id": 1130,
+      "ssim": 0.5824378126607752,
+      "char_acc": 0.9714285714285714,
+      "family": "Rubik Vinyl"
+    },
+    {
+      "font_id": 1135,
+      "ssim": 0.6594216199206948,
+      "char_acc": 1.0,
+      "family": "Rubik Maps"
+    },
+    {
+      "font_id": 324,
+      "ssim": 0.6696142524052247,
+      "char_acc": 1.0,
+      "family": "Climate Crisis"
+    },
+    {
+      "font_id": 1316,
+      "ssim": 0.7314945509553923,
+      "char_acc": 1.0,
+      "family": "Tuffy"
+    },
+    {
+      "font_id": 856,
+      "ssim": 0.7419613003317764,
+      "char_acc": 1.0,
+      "family": "Monomakh"
+    },
+    {
+      "font_id": 351,
+      "ssim": 0.7609893995929722,
+      "char_acc": 1.0,
+      "family": "Cormorant"
+    },
+    {
+      "font_id": 349,
+      "ssim": 0.7719872842481328,
+      "char_acc": 1.0,
+      "family": "Cormorant SC"
+    },
+    {
+      "font_id": 891,
+      "ssim": 0.7753874602276244,
+      "char_acc": 1.0,
+      "family": "Nevermind"
+    }
+  ],
+  "best": [
+    {
+      "font_id": 1255,
+      "ssim": 0.855952720026459,
+      "char_acc": 1.0,
+      "family": "Strong"
+    },
+    {
+      "font_id": 913,
+      "ssim": 0.8605813766251798,
+      "char_acc": 1.0,
+      "family": "Noto Serif Display"
+    },
+    {
+      "font_id": 527,
+      "ssim": 0.8632272694783548,
+      "char_acc": 1.0,
+      "family": "Gidole"
+    },
+    {
+      "font_id": 910,
+      "ssim": 0.8699481900944859,
+      "char_acc": 1.0,
+      "family": "Noto Sans Mono"
+    },
+    {
+      "font_id": 840,
+      "ssim": 0.871736988402102,
+      "char_acc": 1.0,
+      "family": "Moderustic"
+    },
+    {
+      "font_id": 911,
+      "ssim": 0.8747804418438899,
+      "char_acc": 1.0,
+      "family": "Noto Serif"
+    },
+    {
+      "font_id": 926,
+      "ssim": 0.8764107104124914,
+      "char_acc": 1.0,
+      "family": "Nunito Sans"
+    },
+    {
+      "font_id": 928,
+      "ssim": 0.8769438737471417,
+      "char_acc": 1.0,
+      "family": "Nunito"
+    },
+    {
+      "font_id": 463,
+      "ssim": 0.8795648700710309,
+      "char_acc": 1.0,
+      "family": "Fira Mono"
+    },
+    {
+      "font_id": 1216,
+      "ssim": 0.9041958828380914,
+      "char_acc": 0.9428571428571428,
+      "family": "Sofia Sans Extra Condensed"
+    }
+  ]
+}
