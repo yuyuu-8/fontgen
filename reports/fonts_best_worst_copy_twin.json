@@ -1,0 +1,126 @@
+{
+  "worst": [
+    {
+      "font_id": 324,
+      "ssim": 0.41772907146569166,
+      "char_acc": 1.0,
+      "family": "Climate Crisis"
+    },
+    {
+      "font_id": 570,
+      "ssim": 0.422795052107883,
+      "char_acc": 0.9714285714285714,
+      "family": "Great Vibes"
+    },
+    {
+      "font_id": 1130,
+      "ssim": 0.4245886247006587,
+      "char_acc": 0.9714285714285714,
+      "family": "Rubik Vinyl"
+    },
+    {
+      "font_id": 101,
+      "ssim": 0.42733350105051454,
+      "char_acc": 1.0,
+      "family": "Amatic SC"
+    },
+    {
+      "font_id": 1216,
+      "ssim": 0.4611534367900004,
+      "char_acc": 1.0,
+      "family": "Sofia Sans Extra Condensed"
+    },
+    {
+      "font_id": 1114,
+      "ssim": 0.4686737820758716,
+      "char_acc": 0.9142857142857143,
+      "family": "Rubik Lines"
+    },
+    {
+      "font_id": 891,
+      "ssim": 0.4819818098753517,
+      "char_acc": 1.0,
+      "family": "Nevermind"
+    },
+    {
+      "font_id": 89,
+      "ssim": 0.4858968492827322,
+      "char_acc": 0.9714285714285714,
+      "family": "Alumni Sans Collegiate One"
+    },
+    {
+      "font_id": 1316,
+      "ssim": 0.49764178571289636,
+      "char_acc": 1.0,
+      "family": "Tuffy"
+    },
+    {
+      "font_id": 1194,
+      "ssim": 0.5005151729842489,
+      "char_acc": 1.0,
+      "family": "Handjet"
+    }
+  ],
+  "best": [
+    {
+      "font_id": 910,
+      "ssim": 0.5403437938190102,
+      "char_acc": 1.0,
+      "family": "Noto Sans Mono"
+    },
+    {
+      "font_id": 926,
+      "ssim": 0.5448728656291314,
+      "char_acc": 1.0,
+      "family": "Nunito Sans"
+    },
+    {
+      "font_id": 463,
+      "ssim": 0.5459845434433782,
+      "char_acc": 1.0,
+      "family": "Fira Mono"
+    },
+    {
+      "font_id": 928,
+      "ssim": 0.5498382905655741,
+      "char_acc": 1.0,
+      "family": "Nunito"
+    },
+    {
+      "font_id": 527,
+      "ssim": 0.5527642054804671,
+      "char_acc": 1.0,
+      "family": "Gidole"
+    },
+    {
+      "font_id": 1303,
+      "ssim": 0.558125465704217,
+      "char_acc": 1.0,
+      "family": "Tinos"
+    },
+    {
+      "font_id": 840,
+      "ssim": 0.5646064219601047,
+      "char_acc": 1.0,
+      "family": "Moderustic"
+    },
+    {
+      "font_id": 16,
+      "ssim": 0.5649708894324359,
+      "char_acc": 1.0,
+      "family": "Roboto Slab"
+    },
+    {
+      "font_id": 822,
+      "ssim": 0.5716436325828093,
+      "char_acc": 1.0,
+      "family": "Merriweather"
+    },
+    {
+      "font_id": 1160,
+      "ssim": 0.5729405345383521,
+      "char_acc": 1.0,
+      "family": "Scada"
+    }
+  ]
+}

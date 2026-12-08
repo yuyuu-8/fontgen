@@ -142,7 +142,10 @@ def main() -> None:
     pivot = new[new.K == 5].pivot_table(index="model", columns=["scenario", "subset", "metric"], values="value")
     log.info("сводка K=5:\n%s", pivot.round(3).to_string())
     # анализ ошибок по буквам для лучшей модели (по точности уникальной кириллицы)
-    u = new[(new.K == 5) & (new.scenario == "lat2cyr") & (new.subset == "unique") & (new.metric == "char_acc")]
+    # лучшая обученная модель (не базовый метод) — по SSIM на уникальной кириллице: точность символов
+    # обманывается средним глифом «копии двойника»
+    u = new[(new.K == 5) & (new.scenario == "lat2cyr") & (new.subset == "unique") & (new.metric == "ssim")
+            & ~new.model.isin(["copy_twin", "nearest_font"])]
     if not u.empty:
         best = u.sort_values("value").model.iloc[-1]
         pl = per_letter(newg, best)
