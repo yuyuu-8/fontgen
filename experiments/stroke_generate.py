@@ -151,7 +151,7 @@ def train(cfg: dict, root: Path, ckpt_dir: Path, device, log) -> None:
         if elapsed > cfg["max_minutes"] * 60 or bad >= cfg["patience"]:
             log.info("остановка: %s", "бюджет времени" if bad < cfg["patience"] else "нет улучшения на val")
             break
-        t0 = time.time()
+        t0 = time.monotonic()
         nlls, ces = [], []
         model.train()
         for _ in range(cfg["steps_per_epoch"]):
@@ -167,7 +167,7 @@ def train(cfg: dict, root: Path, ckpt_dir: Path, device, log) -> None:
             ces.append(ce.item())
         sched.step()
         v_nll, v_ce = validate(model, val_ds, cfg["delta_scale"], device, Z)
-        elapsed += time.time() - t0
+        elapsed += time.monotonic() - t0
         vl = v_nll + v_ce
         improved = vl < best
         best, bad = (vl, 0) if improved else (best, bad + 1)
@@ -368,10 +368,10 @@ def evaluate(cfg, root, ckpt_root: Path, fig_prefix: str, report: Path, device, 
             cids = np.repeat(np.arange(len(CHARSET)), n_per_char)
             fids, zz = None, None
         for tau in TAUS:
-            t0 = time.time()
+            t0 = time.monotonic()
             seqs = gen.generate_strokes(torch.from_numpy(cids), zz, tau)
             imgs = np.stack([rasterize_stroke3(s) for s in seqs])
-            rt = {"stats": seq_stats(seqs), "seconds": round(time.time() - t0, 1)}
+            rt = {"stats": seq_stats(seqs), "seconds": round(time.monotonic() - t0, 1)}
             if judge is not None:
                 rt["judge_acc"] = acc_by_alphabet(judge, imgs, cids)
                 imgs_eo = np.stack([rasterize_stroke3(s, fill="evenodd") for s in seqs])
@@ -401,11 +401,11 @@ def evaluate(cfg, root, ckpt_root: Path, fig_prefix: str, report: Path, device, 
 
             best_tau = max(TAUS, key=lambda t: r["by_tau"][str(t)]["judge_acc"]["all"])
             gen.tau = best_tau
-            t0 = time.time()
+            t0 = time.monotonic()
             table = evaluate_generation(gen, judge, root, "test", ks=(5,), model_name=f"stroke_lstm_{v}",
                                         n_boot=200, device=str(device))
             r["protocol"] = {"tau": best_tau, "rows": table.to_dict("records"),
-                             "seconds": round(time.time() - t0, 1)}
+                             "seconds": round(time.monotonic() - t0, 1)}
             log.info("единая оценка (%s, τ=%.1f):\n%s", v, best_tau,
                      table[["scenario", "subset", "metric", "value"]].to_string())
         res["variants"][v] = r

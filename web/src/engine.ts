@@ -30,8 +30,10 @@ const getJson = async <T>(p: string): Promise<T> => {
   if (!r.ok) throw new Error(`не удалось загрузить ${p}`);
   return r.json();
 };
-const meta = () => (fontsMeta ??= getJson<{ fonts: FontMeta[] }>("fonts.json").then((j) => j.fonts));
-const glyphStats = () => (stats ??= getJson<GlyphStats>("glyph_stats.json"));
+// неудачная загрузка не кешируется: следующий вызов попробует снова
+const retry = <T,>(p: Promise<T>, reset: () => void) => p.catch((e) => { reset(); throw e; });
+const meta = () => (fontsMeta ??= retry(getJson<{ fonts: FontMeta[] }>("fonts.json").then((j) => j.fonts), () => (fontsMeta = null)));
+const glyphStats = () => (stats ??= retry(getJson<GlyphStats>("glyph_stats.json"), () => (stats = null)));
 
 export function loadModels(onProgress?: (msg: string) => void) {
   sessions ??= (async () => {
@@ -42,6 +44,7 @@ export function loadModels(onProgress?: (msg: string) => void) {
     onProgress?.("");
     return [enc, dec] as [ort.InferenceSession, ort.InferenceSession];
   })();
+  sessions = retry(sessions, () => (sessions = null));
   return sessions;
 }
 
@@ -98,7 +101,7 @@ function atlas(id: number): Promise<Float32Array[]> {
         for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) out[y * 64 + x] = 1 - g.data[y * g.w + k * 64 + x];
         return out;
       });
-    })());
+    })().catch((e) => { atlasCache.delete(id); throw e; }));
   }
   return atlasCache.get(id)!;
 }

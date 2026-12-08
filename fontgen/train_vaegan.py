@@ -63,8 +63,13 @@ def run(cfg: dict) -> dict:
         opt_d.load_state_dict(last["opt_d"])
         start = last["epoch"] + 1
         if last.get("finished"):
-            log.info("обучение %s уже завершено — пропуск", name)
-            return json.loads((ckpt_dir / "result.json").read_text(encoding="utf-8"))
+            if (ckpt_dir / "result.json").exists() and (ckpt_dir / "best.pt").exists():
+                log.info("обучение %s уже завершено — пропуск", name)
+                return json.loads((ckpt_dir / "result.json").read_text(encoding="utf-8"))
+            log.info("обучение %s завершено, но эпоха не выбрана — выбор заново", name)
+            res = {"name": name, "epochs": last["epoch"], **select_best_epoch(name, log)}
+            (ckpt_dir / "result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+            return res
         seed_everything(cfg["seed"] * 1000 + start)
         csv.rows = [r for r in csv.rows if int(r["epoch"]) < start]
         log.info("продолжение с эпохи %d", start)
@@ -125,7 +130,7 @@ def run(cfg: dict) -> dict:
         save_checkpoint(ckpt_dir / f"epoch_{ep:03d}.pt", G, cfg, epoch=ep)
         sample_grid(G, ds_va, device, LOG_ROOT / "runs" / f"{name}_samples" / f"epoch_{ep:03d}.png")
     last = load_checkpoint(ckpt_dir / "last.pt")
-    last["finished"] = True
+    last["finished"] = True  # обучение закончено; выбор эпохи — отдельный шаг (при сбое повторяется)
     torch.save(last, ckpt_dir / "last.pt")
     # лучшая эпоха GAN выбирается не по val-ELBO (её GAN ухудшает), а по метрикам судьи на val
     res = {"name": name, "epochs": ep, **select_best_epoch(name, log)}

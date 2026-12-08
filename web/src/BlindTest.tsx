@@ -4,25 +4,33 @@ import { useEffect, useState } from "react";
 // в конце получает строку результата, которую пересылает автору. ~50% верных = подделку не отличить.
 
 type Pair = { char: string; unique: boolean; left: string; right: string; fake: "left" | "right" };
-const KEY = "fontgen-blind-v1";
 
 export default function BlindTest() {
   const [pairs, setPairs] = useState<Pair[] | null>(null);
-  const [answers, setAnswers] = useState<("left" | "right")[]>(() => {
-    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
-  });
+  const [version, setVersion] = useState("");
+  const [answers, setAnswers] = useState<("left" | "right")[]>([]);
   const [copied, setCopied] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const key = `fontgen-blind-${version}`;
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}assets/blind.json`).then((r) => r.json()).then((j) => setPairs(j.pairs));
+    fetch(`${import.meta.env.BASE_URL}assets/blind.json`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((j) => {
+        setVersion(j.version);
+        setPairs(j.pairs);
+        try { setAnswers(JSON.parse(localStorage.getItem(`fontgen-blind-${j.version}`) || "[]")); } catch { /* приватный режим */ }
+      })
+      .catch(() => setLoadError("Не удалось загрузить пары. Обновите страницу."));
   }, []);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch { /* приватный режим */ } }, [answers]);
+  useEffect(() => { if (version) try { localStorage.setItem(key, JSON.stringify(answers)); } catch { /* приватный режим */ } }, [answers, key, version]);
 
+  if (loadError) return <div className="page"><p className="error">{loadError}</p></div>;
   if (!pairs) return <div className="page"><p className="hint">Загрузка…</p></div>;
   const i = answers.length;
   const done = i >= pairs.length;
   const correct = answers.filter((a, k) => a === pairs[k].fake).length;
-  const result = `fontgen-blind v1: ${correct}/${answers.length}; ` + answers.map((a, k) => (a === pairs[k].fake ? "1" : "0")).join("");
+  const result = `fontgen-blind ${version}: ${correct}/${answers.length}; ` + answers.map((a, k) => (a === pairs[k].fake ? "1" : "0")).join("");
 
   return (
     <div className="page">

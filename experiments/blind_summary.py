@@ -1,7 +1,8 @@
-"""Сводка слепого теста: строки «fontgen-blind v1: 17/30; 1010…» от респондентов (по одной в файле).
+"""Сводка слепого теста: строки «fontgen-blind <версия>: 17/30; 1010…» от респондентов (по одной в файле).
 
 Запуск:  python -m experiments.blind_summary answers.txt [--pairs web/public/assets/blind.json]
-Доля верных ответов ≈ 50% — подделку не отличить; биномиальный тест против p = 0.5.
+Единица анализа — респондент (ответы одного человека не независимы): доля верных по каждому, t-тест
+против 0.5 и бутстреп-интервал по респондентам. ≈ 50% — подделку не отличить.
 """
 
 from __future__ import annotations
@@ -10,7 +11,8 @@ import argparse
 import json
 import re
 
-from scipy.stats import binomtest
+import numpy as np
+from scipy.stats import ttest_1samp
 
 
 def main() -> None:
@@ -18,17 +20,30 @@ def main() -> None:
     ap.add_argument("answers")
     ap.add_argument("--pairs", default="web/public/assets/blind.json")
     a = ap.parse_args()
-    pairs = json.load(open(a.pairs, encoding="utf-8"))["pairs"]
-    rows = [m.group(1) for line in open(a.answers, encoding="utf-8")
-            if (m := re.search(r"fontgen-blind v1:.*?;\s*([01]+)", line))]
-    hits = [int(b) for r in rows for b in r]
-    uniq = [int(b) for r in rows for k, b in enumerate(r) if pairs[k]["unique"]]
-    rest = [int(b) for r in rows for k, b in enumerate(r) if not pairs[k]["unique"]]
-    res = {"respondents": len(rows), "answers": len(hits),
-           "accuracy": sum(hits) / max(1, len(hits)),
-           "p_value_vs_50": binomtest(sum(hits), len(hits), 0.5).pvalue if hits else None,
-           "accuracy_unique": sum(uniq) / max(1, len(uniq)), "accuracy_other": sum(rest) / max(1, len(rest)),
-           "per_respondent": [sum(map(int, r)) / len(r) for r in rows]}
+    blind = json.load(open(a.pairs, encoding="utf-8"))
+    pairs, version = blind["pairs"], str(blind["version"])
+    rows, skipped = [], 0
+    for line in open(a.answers, encoding="utf-8"):
+        m = re.search(r"fontgen-blind (\S+):.*?;\s*([01]+)", line)
+        if not m:
+            continue
+        if m.group(1) != version or len(m.group(2)) != len(pairs):
+            skipped += 1  # ответы на другой набор пар
+            continue
+        rows.append([int(b) for b in m.group(2)])
+    if not rows:
+        raise SystemExit(f"нет ответов для версии {version} (пропущено чужих: {skipped})")
+    x = np.array(rows, dtype=float)
+    per = x.mean(1)
+    uniq = np.array([p["unique"] for p in pairs])
+    rng = np.random.default_rng(0)
+    boot = [per[rng.integers(0, len(per), len(per))].mean() for _ in range(5000)]
+    res = {"version": version, "respondents": len(per), "skipped_other_versions": skipped,
+           "accuracy_mean": float(per.mean()), "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
+           "t_test_vs_0.5_p": float(ttest_1samp(per, 0.5).pvalue) if len(per) > 1 else None,
+           "accuracy_unique": float(x[:, uniq].mean()), "accuracy_other": float(x[:, ~uniq].mean()),
+           "per_respondent": per.round(3).tolist(),
+           "note": "≈0.5 — неотличимо; выше 0.5 — подделку узнают. Нужно ≥ 10 респондентов."}
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 

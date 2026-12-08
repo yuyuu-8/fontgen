@@ -111,15 +111,16 @@ def main() -> None:
     log = get_logger("evaluate_all", PROJECT_ROOT / "logs" / "runs" / f"evaluate_all_{time.strftime('%Y%m%d_%H%M%S')}.log")
     device = get_device()
     judge = GlyphJudge()
-    log.info("судья: %s", {k: str(v) for k, v in {"char": "judge_char_cnn", "style": list(judge.style)}.items()})
+    log.info("судья символов: checkpoints/judge_char/best.pt; судьи стиля: %s", list(judge.style))
     old = pd.read_csv(REPORTS / "metrics.csv") if (REPORTS / "metrics.csv").exists() else pd.DataFrame()
     oldg = pd.read_csv(REPORTS / "metrics_glyphs.csv") if (REPORTS / "metrics_glyphs.csv").exists() else pd.DataFrame()
-    res_all, gl_all = [], []
+    res_all, gl_all, missing = [], [], []
     for name in a.models:
         try:
             gen = load_generator(name, device)
         except (FileNotFoundError, ImportError, AttributeError) as e:
-            log.warning("модель %s пропущена: %s", name, e)
+            log.error("модель %s не загружена: %s", name, e)
+            missing.append(name)
             continue
         t0 = time.time()
         res, gl = evaluate_generation(gen, judge, model_name=name, ks=a.ks, n_boot=a.n_boot, device=device,
@@ -127,6 +128,8 @@ def main() -> None:
         log.info("%s: оценено за %.0f с", name, time.time() - t0)
         res_all.append(res)
         gl_all.append(gl)
+    if not res_all:
+        raise SystemExit(f"ни одна модель не загружена: {missing}")
     new = pd.concat(res_all, ignore_index=True)
     newg = pd.concat(gl_all, ignore_index=True)
     if not old.empty:
@@ -161,6 +164,8 @@ def main() -> None:
             ensure_ascii=False, indent=2), encoding="utf-8")
     torch.cuda.empty_cache() if torch.cuda.is_available() else None
     print(pivot.round(3).to_string())
+    if missing:
+        raise SystemExit(f"не оценены (нет чекпойнта): {missing}")
 
 
 if __name__ == "__main__":

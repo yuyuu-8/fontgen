@@ -55,8 +55,10 @@ def decode_image(data: str | bytes) -> Image.Image:
         if "," in data[:100]:
             data = data.split(",", 1)[1]
         data = base64.b64decode(data)
-    img = Image.open(io.BytesIO(data))
-    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+    from PIL import ImageOps
+
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))  # поворот по EXIF, как в браузере
+    if img.mode in ("RGBA", "LA") or "transparency" in img.info:
         bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
         bg.alpha_composite(img.convert("RGBA"))
         img = bg

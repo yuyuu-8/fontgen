@@ -123,14 +123,22 @@ def export_blind(ckpt: Path, out: Path, n: int = 30, seed: int = 0) -> int:
         for p in pairs:
             r = torch.from_numpy(images[p["f"], ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
             g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [p["c"]])[0, 0, 0].numpy()
-            g[g < 0.04] = 0.0  # фон сигмоиды ≈ 0.01 — иначе подделку выдаёт серый квадрат, а не форма буквы
-            fake, real = b64(255 * (1 - g)), b64(255 - images[p["f"], p["c"]])
+            # без «технических» подсказок: контраст растянут так, что самый тёмный пиксель чёрный, как у настоящих;
+            # фон ниже 0.04 обнулён у обеих букв пары. Различать остаётся форму и резкость.
+            g = g / max(float(g.max()), 1e-6)
+            real_ink = images[p["f"], p["c"]].astype(np.float32) / 255
+            g[g < 0.04] = 0.0
+            real_ink[real_ink < 0.04] = 0.0
+            fake, real = b64(255 * (1 - g)), b64(255 * (1 - real_ink))
             fake_left = bool(rng.random() < 0.5)
             rows.append({"char": CHARSET[p["c"]], "unique": p["c"] in UNIQUE_CYR_IDS,
                          "left": fake if fake_left else real, "right": real if fake_left else fake,
                          "fake": "left" if fake_left else "right"})
     rng.shuffle(rows)
-    (out / "blind.json").write_text(json.dumps({"version": 1, "pairs": rows}, ensure_ascii=False), encoding="utf-8")
+    import hashlib
+
+    version = hashlib.sha256(ckpt.read_bytes()).hexdigest()[:8]  # новая модель → новый набор пар и ответов
+    (out / "blind.json").write_text(json.dumps({"version": version, "pairs": rows}, ensure_ascii=False), encoding="utf-8")
     return len(rows)
 
 
