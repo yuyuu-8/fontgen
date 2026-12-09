@@ -1,0 +1,9 @@
+{
+  "checkpoint": "checkpoints/cvae_base/best.pt",
+  "z_dim": 128,
+  "max_abs_diff": 9.834766387939453e-07,
+  "epoch": 36,
+  "sharpen_k": 8.0,
+  "fonts": 150,
+  "blind_pairs": 30
+}
