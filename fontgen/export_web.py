@@ -89,7 +89,7 @@ def export_fonts(out: Path) -> int:
     return len(meta)
 
 
-BLIND_PROTOCOL = "v3: 20 текстовых + 10 декоративных пар; порог 0.5 + тонкие линии от 0.3 (цепочки ≥ 3 px), gaussian σ=0.6"
+BLIND_PROTOCOL = "v5-style: A H O R S + 2 кириллические (обе модели: свой/чужой шрифт той же категории или другой категории той же группы; контроль — обе настоящие); только уникальные буквы; render_blind"
 SHARPEN_K = 8.0  # плавная бинаризация выхода генератора; k выбран на val (reports/sharpen_val.json)
 TEXT_CATEGORIES = {"SERIF", "SANS_SERIF", "MONOSPACE"}
 
@@ -114,16 +114,21 @@ def render_blind(ink: np.ndarray, sigma: float = 0.6, hair: float = 0.3, min_len
     return gaussian_filter(((ink >= 0.5) | ridge).astype(np.float32), sigma)
 
 
-def export_blind(ckpt: Path, out: Path, n_text: int = 20, n_deco: int = 10, seed: int = 0) -> int:
-    """Слепой тест: пары «настоящая / сгенерированная» кириллическая буква тестовых шрифтов (образцы A H O R S).
+def export_blind(ckpt: Path, out: Path, n_same: int = 12, n_diff: int = 12, n_control: int = 6, seed: int = 0) -> int:
+    """Слепой тест переноса стиля. Респонденту показаны настоящие латинские A H O R S шрифта и две кириллические
+    буквы; вопрос — какая из этого же шрифта.
 
-    Стратификация: n_text пар из текстовых шрифтов (основная гипотеза) и n_deco из декоративных/рукописных
-    (описательно). В каждой группе половина — уникальные кириллические буквы. Обе буквы пары проходят
-    одинаковую отрисовку (плавная бинаризация с SHARPEN_K), чтобы сравнивалась форма, а не резкость."""
+    Основные пары: обе буквы нарисованы моделью — по образцам этого шрифта и по образцам чужого тестового шрифта
+    (артефакты генерации одинаковы, сравнивается только стиль). Чужой шрифт — из той же категории (n_same,
+    трудные пары) или из другой категории той же группы (n_diff: засечки ↔ рубленые/моноширинные, акцидентные ↔
+    рукописные), чтобы качество генерации у обоих вариантов было сопоставимым. Контроль (n_control): обе буквы настоящие (этот шрифт против чужого
+    той же категории) — человеческий потолок. Только уникальные кириллические буквы (без латинских двойников).
+    Все буквы проходят одинаковую отрисовку render_blind."""
     import base64
+    import hashlib
     import io
 
-    from fontgen.data.charsets import CYRILLIC_IDS, UNIQUE_CYR_IDS
+    from fontgen.data.charsets import UNIQUE_CYR_IDS
 
     ck = load_checkpoint(ckpt)
     m = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False)).eval()
@@ -131,44 +136,47 @@ def export_blind(ckpt: Path, out: Path, n_text: int = 20, n_deco: int = 10, seed
     images, mask, df = load_arrays()
     t = df[(df.split == "test") & ~df.is_extra.astype(bool) & df.has_cyrillic]
     t = t[mask[np.ix_(t.font_id, ids(EVAL_REFS))].all(1)]
+    cat = dict(zip(t.font_id, t.category))
+    fonts = t.font_id.to_numpy()
     rng = np.random.default_rng(seed)
-    other = [c for c in CYRILLIC_IDS if c not in UNIQUE_CYR_IDS]
-    pairs = []
-    for group, n, fonts in (("text", n_text, t[t.category.isin(TEXT_CATEGORIES)].font_id.to_numpy()),
-                            ("deco", n_deco, t[~t.category.isin(TEXT_CATEGORIES)].font_id.to_numpy())):
-        for k in range(n):
-            pool = UNIQUE_CYR_IDS if k < n // 2 else other
-            while True:
-                f, c = int(rng.choice(fonts)), int(rng.choice(pool))
-                if mask[f, c] and (f, c) not in {(p["f"], p["c"]) for p in pairs}:
-                    break
-            pairs.append({"f": f, "c": c, "group": group})
 
     def b64(a):
         buf = io.BytesIO()
-        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(buf, format="PNG")
+        Image.fromarray(np.clip(255 * (1 - a), 0, 255).astype(np.uint8)).save(buf, format="PNG")
         return base64.b64encode(buf.getvalue()).decode()
 
-    rows = []
-    with torch.no_grad():
-        for p in pairs:
-            r = torch.from_numpy(images[p["f"], ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
-            g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [p["c"]])[0, 0, 0].numpy()
-            # одинаковая отрисовка обеих букв: порог 0.5 с сохранением тонких линий и одинаковое сглаживание —
-            # сравнивается форма, а не резкость (размытость модели иначе выдаёт подделку)
-            g = render_blind(g / max(float(g.max()), 1e-6))
-            real_ink = render_blind(images[p["f"], p["c"]].astype(np.float32) / 255)
-            fake, real = b64(255 * (1 - g)), b64(255 * (1 - real_ink))
-            fake_left = bool(rng.random() < 0.5)
-            rows.append({"char": CHARSET[p["c"]], "unique": p["c"] in UNIQUE_CYR_IDS, "group": p["group"],
-                         "left": fake if fake_left else real, "right": real if fake_left else fake,
-                         "fake": "left" if fake_left else "right"})
-    rng.shuffle(rows)
-    import hashlib
+    @torch.no_grad()
+    def gen(f, c):
+        r = torch.from_numpy(images[f, ids(EVAL_REFS)].astype(np.float32) / 255)[None, :, None]
+        g = m.complete_alphabet(r, torch.tensor([ids(EVAL_REFS)]), [c])[0, 0, 0].numpy()
+        return render_blind(g / max(float(g.max()), 1e-6))
 
-    # новая модель или новый протокол (состав пар, отрисовка) → новая версия, старые ответы не засчитываются
+    real = lambda f, c: render_blind(images[f, c].astype(np.float32) / 255)  # noqa: E731
+    rows, used = [], set()
+    for kind, n in (("same", n_same), ("diff", n_diff), ("control", n_control)):
+        for _ in range(n):
+            while True:
+                f, c = int(rng.choice(fonts)), int(rng.choice(UNIQUE_CYR_IDS))
+                same_cat = kind in ("same", "control")
+                grp = lambda x: cat[x] in TEXT_CATEGORIES  # noqa: E731 — текстовые / декоративные
+                # чужой шрифт — из той же группы: иначе плохо сгенерированный декоративный вариант выдаёт ответ
+                pool = [g for g in fonts if g != f and (cat[g] == cat[f]) == same_cat and grp(g) == grp(f) and mask[g, c]]
+                if mask[f, c] and pool and (f, c) not in used:
+                    break
+            used.add((f, c))
+            d = int(rng.choice(pool))
+            target, other = (real(f, c), real(d, c)) if kind == "control" else (gen(f, c), gen(d, c))
+            refs = np.concatenate([render_blind(images[f, k].astype(np.float32) / 255) for k in ids(EVAL_REFS)], axis=1)
+            rows.append({"char": CHARSET[c], "kind": kind, "group": "text" if cat[f] in TEXT_CATEGORIES else "deco",
+                         "refs": b64(refs), "_target": b64(target), "_other": b64(other)})
+    rng.shuffle(rows)
+    sides = rng.permutation([True] * (len(rows) // 2) + [False] * (len(rows) - len(rows) // 2))  # ровно поровну
+    for r, left in zip(rows, sides):
+        t_, o_ = r.pop("_target"), r.pop("_other")
+        r.update(left=t_ if left else o_, right=o_ if left else t_, correct="left" if left else "right")
     version = hashlib.sha256(ckpt.read_bytes() + BLIND_PROTOCOL.encode()).hexdigest()[:8]
-    (out / "blind.json").write_text(json.dumps({"version": version, "pairs": rows}, ensure_ascii=False), encoding="utf-8")
+    (out / "blind.json").write_text(json.dumps({"version": version, "task": "style", "pairs": rows}, ensure_ascii=False),
+                                    encoding="utf-8")
     return len(rows)
 
 

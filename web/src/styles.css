@@ -61,3 +61,4 @@ figure img, .real { width: 100%; aspect-ratio: 1; background: #fff; border-radiu
 .choice img { width: 100%; max-width: 220px; aspect-ratio: 1; background: #fff; border-radius: 8px; image-rendering: pixelated; }
 .result { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 14px; }
 .lead a, .hint a { color: var(--accent); }
+.refs { display: block; width: 100%; max-width: 520px; margin: 6px auto 4px; background: #fff; border-radius: 8px; image-rendering: pixelated; }

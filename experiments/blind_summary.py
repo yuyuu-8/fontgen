@@ -1,4 +1,5 @@
-"""Сводка слепого теста: строки «fontgen-blind <версия>: 17/30; 1010…» от респондентов (по одной в файле).
+"""Сводка слепого теста переноса стиля: строки «fontgen-blind <версия>: 17/30; 1010…» (по одной в файле).
+1 — респондент выбрал букву, сгенерированную по образцам этого шрифта (или настоящую — в контроле).
 
 Запуск:  python -m experiments.blind_summary answers.txt [--pairs web/public/assets/blind.json]
 Единица анализа — респондент (ответы одного человека не независимы): доля верных по каждому, t-тест
@@ -35,22 +36,21 @@ def main() -> None:
         raise SystemExit(f"нет ответов для версии {version} (пропущено чужих: {skipped})")
     x = np.array(rows, dtype=float)
     per = x.mean(1)
-    uniq = np.array([p["unique"] for p in pairs])
     rng = np.random.default_rng(0)
     boot = [per[rng.integers(0, len(per), len(per))].mean() for _ in range(5000)]
-    groups = np.array([p.get("group", "all") for p in pairs])
+    groups = np.array([f'{p.get("kind", "all")}' for p in pairs] if "kind" in pairs[0] else [p.get("group", "all") for p in pairs])
     by_group = {}
     for g in sorted(set(groups)):
         pg = x[:, groups == g].mean(1)
         by_group[g] = {"pairs": int((groups == g).sum()), "accuracy_mean": float(pg.mean()),
                        "t_test_vs_0.5_p": float(ttest_1samp(pg, 0.5).pvalue) if len(pg) > 1 else None}
     res = {"version": version, "by_group": by_group,
-           "primary": "text — основная гипотеза (отличима ли форма на текстовых шрифтах); deco — описательно", "respondents": len(per), "skipped_other_versions": skipped,
+           "primary": "same + diff (обе буквы от модели) — виден ли перенос стиля (>0.5); same — трудные пары (та же категория); control — обе настоящие, потолок", "respondents": len(per), "skipped_other_versions": skipped,
            "accuracy_mean": float(per.mean()), "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
            "t_test_vs_0.5_p": float(ttest_1samp(per, 0.5).pvalue) if len(per) > 1 else None,
-           "accuracy_unique": float(x[:, uniq].mean()), "accuracy_other": float(x[:, ~uniq].mean()),
+           "accuracy_main": float(x[:, np.isin(groups, ["same", "diff"])].mean()) if "kind" in pairs[0] else None,
            "per_respondent": per.round(3).tolist(),
-           "note": "≈0.5 — неотличимо; отклонение в любую сторону — отличимо (ниже 0.5 — настоящие кажутся подделкой). Нужно ≥ 10 респондентов."}
+           "note": "0.5 — стиль не узнаётся; выше — узнаётся. Нужно ≥ 10 респондентов, автор не участвует."}
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 

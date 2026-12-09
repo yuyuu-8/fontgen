@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
-// Слепой тест: 30 пар «настоящая / сгенерированная буква». Респондент выбирает, какая сгенерирована;
-// в конце получает строку результата, которую пересылает автору. ~50% верных = подделку не отличить.
+// Слепой тест переноса стиля: показаны настоящие латинские буквы шрифта и две кириллические буквы —
+// какая из них в этом же шрифте? 50% — стиль не узнаётся; чем выше, тем лучше модель переносит стиль.
 
-type Pair = { char: string; unique: boolean; left: string; right: string; fake: "left" | "right" };
+type Pair = { char: string; kind: string; group: string; refs: string; left: string; right: string; correct: "left" | "right" };
+const img = (b64: string) => `data:image/png;base64,${b64}`;
 
 export default function BlindTest() {
   const [pairs, setPairs] = useState<Pair[] | null>(null);
@@ -21,7 +22,7 @@ export default function BlindTest() {
         setPairs(j.pairs);
         try { setAnswers(JSON.parse(localStorage.getItem(`fontgen-blind-${j.version}`) || "[]")); } catch { /* приватный режим */ }
       })
-      .catch(() => setLoadError("Не удалось загрузить пары. Обновите страницу."));
+      .catch(() => setLoadError("Не удалось загрузить задания. Обновите страницу."));
   }, []);
   useEffect(() => { if (version) try { localStorage.setItem(key, JSON.stringify(answers)); } catch { /* приватный режим */ } }, [answers, key, version]);
 
@@ -29,23 +30,24 @@ export default function BlindTest() {
   if (!pairs) return <div className="page"><p className="hint">Загрузка…</p></div>;
   const i = answers.length;
   const done = i >= pairs.length;
-  const correct = answers.filter((a, k) => a === pairs[k].fake).length;
-  const result = `fontgen-blind ${version}: ${correct}/${answers.length}; ` + answers.map((a, k) => (a === pairs[k].fake ? "1" : "0")).join("");
+  const correct = answers.filter((a, k) => a === pairs[k].correct).length;
+  const result = `fontgen-blind ${version}: ${correct}/${answers.length}; ` + answers.map((a, k) => (a === pairs[k].correct ? "1" : "0")).join("");
 
   return (
     <div className="page">
       <header>
-        <h1>Слепой тест: где сгенерированная буква?</h1>
-        <p className="lead">В каждой паре одна буква настоящая (из шрифта), другая нарисована моделью по пяти латинским буквам того же шрифта. Выберите ту, которая, по-вашему, <b>сгенерирована</b>. Если угадать трудно — выбирайте наугад.</p>
+        <h1>Тест: какая буква из этого шрифта?</h1>
+        <p className="lead">Сверху — несколько латинских букв одного шрифта. Ниже — две кириллические буквы, нарисованные в разных шрифтах. Выберите ту, что <b>из того же шрифта</b>, что и буквы сверху. Обращайте внимание на толщину, засечки, контраст и пропорции. Если не уверены — выбирайте наугад.</p>
       </header>
       {!done ? (
         <section className="panel blind">
-          <p className="hint">Пара {i + 1} из {pairs.length} · буква «{pairs[i].char}»</p>
+          <p className="hint">Задание {i + 1} из {pairs.length} · буква «{pairs[i].char}»</p>
+          <img className="refs" src={img(pairs[i].refs)} alt="латинские буквы шрифта" />
           <div className="pair">
             {(["left", "right"] as const).map((side) => (
-              <button key={side} className="choice" onClick={() => setAnswers([...answers, side])} aria-label={side === "left" ? "левая сгенерирована" : "правая сгенерирована"}>
-                <img src={`data:image/png;base64,${pairs[i][side]}`} alt="" />
-                <span>{side === "left" ? "Левая" : "Правая"} — сгенерирована</span>
+              <button key={side} className="choice" onClick={() => setAnswers([...answers, side])} aria-label={side === "left" ? "левая из этого шрифта" : "правая из этого шрифта"}>
+                <img src={img(pairs[i][side])} alt="" />
+                <span>{side === "left" ? "Левая" : "Правая"} — из этого шрифта</span>
               </button>
             ))}
           </div>
@@ -53,8 +55,8 @@ export default function BlindTest() {
         </section>
       ) : (
         <section className="panel">
-          <h2>Готово: угадано {correct} из {pairs.length} ({Math.round((100 * correct) / pairs.length)}%)</h2>
-          <p className="hint">Около 50% означает, что сгенерированные буквы не отличить от настоящих. Отправьте эту строку автору теста:</p>
+          <h2>Готово: верно {correct} из {pairs.length} ({Math.round((100 * correct) / pairs.length)}%)</h2>
+          <p className="hint">50% — угадывание; чем выше, тем лучше видно, что буква нарисована в стиле этого шрифта. Отправьте эту строку автору теста:</p>
           <pre className="result">{result}</pre>
           <div className="row">
             <button className="primary" onClick={() => navigator.clipboard.writeText(result).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Скопировано" : "Скопировать"}</button>
