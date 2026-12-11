@@ -1,0 +1,307 @@
+{
+  "version": "79996b66",
+  "skipped_other_versions": 0,
+  "respondents": 10,
+  "groups": {
+    "main": {
+      "pairs": 24,
+      "correct": 194,
+      "answers": 240,
+      "accuracy_mean": 0.8083,
+      "ci95": [
+        0.7708,
+        0.8417
+      ],
+      "min": 0.6667,
+      "max": 0.875,
+      "t_test_vs_0.5_p": 8.279983084760805e-08,
+      "per_respondent": [
+        0.8333,
+        0.875,
+        0.8333,
+        0.75,
+        0.8333,
+        0.7917,
+        0.7917,
+        0.8333,
+        0.875,
+        0.6667
+      ]
+    },
+    "same": {
+      "pairs": 12,
+      "correct": 98,
+      "answers": 120,
+      "accuracy_mean": 0.8167,
+      "ci95": [
+        0.7583,
+        0.875
+      ],
+      "min": 0.6667,
+      "max": 0.9167,
+      "t_test_vs_0.5_p": 2.225527283951546e-06,
+      "per_respondent": [
+        0.9167,
+        0.9167,
+        0.75,
+        0.75,
+        0.75,
+        0.8333,
+        0.75,
+        0.9167,
+        0.9167,
+        0.6667
+      ]
+    },
+    "diff": {
+      "pairs": 12,
+      "correct": 96,
+      "answers": 120,
+      "accuracy_mean": 0.8,
+      "ci95": [
+        0.75,
+        0.85
+      ],
+      "min": 0.6667,
+      "max": 0.9167,
+      "t_test_vs_0.5_p": 8.988529061085695e-07,
+      "per_respondent": [
+        0.75,
+        0.8333,
+        0.9167,
+        0.75,
+        0.9167,
+        0.75,
+        0.8333,
+        0.75,
+        0.8333,
+        0.6667
+      ]
+    },
+    "control": {
+      "pairs": 6,
+      "correct": 43,
+      "answers": 60,
+      "accuracy_mean": 0.7167,
+      "ci95": [
+        0.6333,
+        0.7833
+      ],
+      "min": 0.5,
+      "max": 0.8333,
+      "t_test_vs_0.5_p": 0.0007456180601272576,
+      "per_respondent": [
+        0.5,
+        0.8333,
+        0.8333,
+        0.5,
+        0.6667,
+        0.8333,
+        0.8333,
+        0.6667,
+        0.6667,
+        0.8333
+      ]
+    }
+  },
+  "main_minus_control_paired_t_p": 0.09771636613972362,
+  "same_minus_diff_paired_t_p": 0.6783097418055798,
+  "errors_by_pair": [
+    {
+      "i": 0,
+      "char": "Ш",
+      "kind": "diff",
+      "errors": 1
+    },
+    {
+      "i": 1,
+      "char": "Ф",
+      "kind": "diff",
+      "errors": 2
+    },
+    {
+      "i": 2,
+      "char": "Э",
+      "kind": "same",
+      "errors": 0
+    },
+    {
+      "i": 3,
+      "char": "Й",
+      "kind": "same",
+      "errors": 3
+    },
+    {
+      "i": 4,
+      "char": "Ъ",
+      "kind": "same",
+      "errors": 4
+    },
+    {
+      "i": 5,
+      "char": "Ь",
+      "kind": "same",
+      "errors": 0
+    },
+    {
+      "i": 6,
+      "char": "Ў",
+      "kind": "diff",
+      "errors": 3
+    },
+    {
+      "i": 7,
+      "char": "Л",
+      "kind": "diff",
+      "errors": 3
+    },
+    {
+      "i": 8,
+      "char": "Ъ",
+      "kind": "control",
+      "errors": 4
+    },
+    {
+      "i": 9,
+      "char": "Э",
+      "kind": "same",
+      "errors": 0
+    },
+    {
+      "i": 10,
+      "char": "Ф",
+      "kind": "control",
+      "errors": 1
+    },
+    {
+      "i": 11,
+      "char": "Б",
+      "kind": "same",
+      "errors": 1
+    },
+    {
+      "i": 12,
+      "char": "Ё",
+      "kind": "diff",
+      "errors": 2
+    },
+    {
+      "i": 13,
+      "char": "Ш",
+      "kind": "diff",
+      "errors": 4
+    },
+    {
+      "i": 14,
+      "char": "Й",
+      "kind": "control",
+      "errors": 6
+    },
+    {
+      "i": 15,
+      "char": "П",
+      "kind": "same",
+      "errors": 4
+    },
+    {
+      "i": 16,
+      "char": "Ц",
+      "kind": "same",
+      "errors": 1
+    },
+    {
+      "i": 17,
+      "char": "Б",
+      "kind": "diff",
+      "errors": 0
+    },
+    {
+      "i": 18,
+      "char": "Ц",
+      "kind": "diff",
+      "errors": 4
+    },
+    {
+      "i": 19,
+      "char": "Б",
+      "kind": "same",
+      "errors": 1
+    },
+    {
+      "i": 20,
+      "char": "Ф",
+      "kind": "same",
+      "errors": 4
+    },
+    {
+      "i": 21,
+      "char": "Ш",
+      "kind": "same",
+      "errors": 0
+    },
+    {
+      "i": 22,
+      "char": "Г",
+      "kind": "control",
+      "errors": 0
+    },
+    {
+      "i": 23,
+      "char": "Ч",
+      "kind": "control",
+      "errors": 1
+    },
+    {
+      "i": 24,
+      "char": "Л",
+      "kind": "diff",
+      "errors": 0
+    },
+    {
+      "i": 25,
+      "char": "Ы",
+      "kind": "diff",
+      "errors": 2
+    },
+    {
+      "i": 26,
+      "char": "Б",
+      "kind": "diff",
+      "errors": 0
+    },
+    {
+      "i": 27,
+      "char": "Ъ",
+      "kind": "diff",
+      "errors": 3
+    },
+    {
+      "i": 28,
+      "char": "Й",
+      "kind": "control",
+      "errors": 5
+    },
+    {
+      "i": 29,
+      "char": "Ь",
+      "kind": "same",
+      "errors": 4
+    }
+  ],
+  "errors_by_letter_generated": {
+    "П": "4/10",
+    "Ъ": "7/20",
+    "Ф": "6/20",
+    "Й": "3/10",
+    "Ў": "3/10",
+    "Ц": "5/20",
+    "Ь": "4/20",
+    "Ё": "2/10",
+    "Ы": "2/10",
+    "Ш": "5/30",
+    "Л": "3/20",
+    "Б": "2/40",
+    "Э": "0/20"
+  },
+  "note": "0.5 — стиль не узнаётся; выше — узнаётся. Нужно ≥ 10 респондентов, автор не участвует."
+}
