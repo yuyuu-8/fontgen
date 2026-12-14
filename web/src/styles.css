@@ -62,3 +62,11 @@ figure img, .real { width: 100%; aspect-ratio: 1; background: #fff; border-radiu
 .result { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 14px; }
 .lead a, .hint a { color: var(--accent); }
 .refs { display: block; width: 100%; max-width: 520px; margin: 6px auto 4px; background: #fff; border-radius: 8px; image-rendering: pixelated; }
+.row.tight { margin-top: 0; gap: 8px; }
+.map-wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 16px; align-items: start; }
+.style-map { width: 100%; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; cursor: crosshair; }
+.style-map circle { cursor: pointer; }
+.map-side { display: flex; flex-direction: column; gap: 10px; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+@media (max-width: 700px) { .map-wrap { grid-template-columns: 1fr; } }

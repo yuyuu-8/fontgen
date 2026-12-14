@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, loadModels, png, type Font, type Glyphs, type Target } from "./engine";
+import { api, loadModels, png, type Font, type Glyphs, type StylePoint, type Target } from "./engine";
 
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const CYRILLIC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯІЎ";
+const TARGET_CHARS: Record<Target, string> = { latin: LATIN, cyrillic: CYRILLIC, all: LATIN + CYRILLIC };
 const DEFAULT_TEXT = "ШРЫФТ ДЛЯ БЕЛАРУСІ";
 const CATEGORY: Record<string, string> = {
   SERIF: "с засечками", SANS_SERIF: "без засечек", DISPLAY: "акцидентный", HANDWRITING: "рукописный", MONOSPACE: "моноширинный",
 };
 
 type Upload = { id: number; char: string; data: string };
-type Result = { glyphs: Glyphs; real?: Record<string, string | null>; source: string };
+type Result = { glyphs: Glyphs; real?: Record<string, string | null>; latin?: Glyphs; source: string; chars?: string; note?: string };
+const CAT_COLOR: Record<string, string> = { SERIF: "#2a5bd7", SANS_SERIF: "#1a9e77", DISPLAY: "#e07b00", HANDWRITING: "#c2185b", MONOSPACE: "#7b3fb5" };
 
 export default function App() {
   const [fonts, setFonts] = useState<Font[]>([]);
@@ -36,7 +38,7 @@ export default function App() {
   }, []);
 
   const shown = useMemo(() => fonts.filter((f) => f.name.toLowerCase().includes(query.toLowerCase())), [fonts, query]);
-  const chars = target === "latin" ? LATIN : target === "cyrillic" ? CYRILLIC : LATIN + CYRILLIC;
+  const chars = result?.chars ?? (target === "latin" ? LATIN : target === "cyrillic" ? CYRILLIC : LATIN + CYRILLIC);
 
   async function run<T>(fn: () => Promise<T>): Promise<T | undefined> {
     setBusy(true); setError(null);
@@ -46,12 +48,12 @@ export default function App() {
   async function generate() {
     if (mode === "font" && fontId !== null) {
       const r = await run(() => api.fromFont(fontId, refs, target));
-      if (r) { setResult({ glyphs: r.glyphs, real: r.real, source: fonts.find((f) => f.id === fontId)?.name ?? "" }); setPreprocessed(null); }
+      if (r) { setResult({ glyphs: r.glyphs, real: r.real, latin: r.latin, source: fonts.find((f) => f.id === fontId)?.name ?? "", chars: TARGET_CHARS[target] }); setPreprocessed(null); }
     } else if (mode === "upload") {
       const items = uploads.filter((u) => u.char && u.data);
       if (!items.length) { setError("Добавьте хотя бы одну букву и укажите, какая это буква"); return; }
       const r = await run(() => api.fromImages(items.map(({ char, data }) => ({ char, data })), target));
-      if (r) { setResult({ glyphs: r.glyphs, source: "ваши буквы" }); setPreprocessed(r.preprocessed); }
+      if (r) { setResult({ glyphs: r.glyphs, source: "ваши буквы", chars: TARGET_CHARS[target] }); setPreprocessed(r.preprocessed); }
     }
   }
 
@@ -63,22 +65,38 @@ export default function App() {
     api.renderText(result.glyphs, text).then((r) => setTextPng(r.png)).catch(() => setTextPng(null));
   }, [result, text]);
 
+  function save(blob: Blob, name: string) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   async function download() {
     if (!result) return;
     const blob = await run(() => api.zip(result.glyphs));
-    if (!blob) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "glyphs.zip";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    if (blob) save(blob, "glyphs.zip");
+  }
+
+  async function downloadFont() {
+    if (!result) return;
+    const family = `Fontgen ${result.source}`.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 48);
+    const blob = await run(() => api.makeFont({ ...result.latin, ...result.glyphs }, family));
+    if (blob) save(blob, `${family.replace(/ /g, "-")}.ttf`);
+  }
+
+  function showResult(r: Result) {
+    setResult(r);
+    setPreprocessed(null);
+    requestAnimationFrame(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   return (
     <div className="page">
       <header>
         <h1>Генерация кириллицы по нескольким буквам шрифта</h1>
-        <p className="lead">Модель смотрит на 1–5 букв шрифта, сжимает их стиль в вектор и рисует остальные буквы. Всё считается прямо в браузере — на компьютере и на телефоне. Результат — черновик для дизайнера, а не готовый файл шрифта. Можно пройти <a href="#blind">слепой тест</a>: узнаёте ли вы шрифт в сгенерированной кириллице?</p>
+        <p className="lead">Модель смотрит на 1–5 букв шрифта, сжимает их стиль в вектор и рисует остальные буквы. Всё считается прямо в браузере — на компьютере и на телефоне. Результат можно скачать установочным файлом шрифта .ttf: буквы векторизуются автоматически, это черновик для дизайнера (только заглавные, разрешение исходных букв 64×64). На <a href="#style-map">карте стилей</a> можно смешивать шрифты и придумывать новые, а в <a href="#blind">слепом тесте</a> — проверить, узнаёте ли вы шрифт в сгенерированной кириллице.</p>
       </header>
 
       <section className="panel controls">
@@ -121,11 +139,16 @@ export default function App() {
       </section>
 
       {result && (
-        <section className="panel">
+        <section className="panel" id="result">
           <div className="row between">
             <h2>Алфавит: {result.source}</h2>
-            <button onClick={download}>Скачать PNG архивом</button>
+            <div className="row tight">
+              <button className="primary" disabled={busy} onClick={downloadFont}>Скачать шрифт .ttf</button>
+              <button disabled={busy} onClick={download}>PNG архивом</button>
+            </div>
           </div>
+          {result.note && <p className="hint">{result.note}</p>}
+          {result.latin && Object.keys(result.latin).length > 0 && <p className="hint">В файл шрифта добавятся и настоящие латинские буквы этого шрифта.</p>}
           {preprocessed && (
             <div className="prep"><span>Как модель видит ваши буквы:</span>{Object.entries(preprocessed).map(([c, b]) => <img key={c} src={png(b)} alt={c} title={c} />)}</div>
           )}
@@ -146,6 +169,7 @@ export default function App() {
         </section>
       )}
 
+      <StyleMap onResult={showResult} />
       <Interpolation fonts={fonts} />
     </div>
   );
@@ -220,6 +244,62 @@ function Uploader({ uploads, setUploads }: { uploads: Upload[]; setUploads: (u: 
         </div>
       </div>
     </div>
+  );
+}
+
+function StyleMap({ onResult }: { onResult: (r: Result) => void }) {
+  const [points, setPoints] = useState<StylePoint[]>([]);
+  const [hover, setHover] = useState<StylePoint | null>(null);
+  const [mark, setMark] = useState<[number, number] | null>(null);
+  const [temp, setTemp] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const PAD = 4, S = 100 - 2 * PAD;
+  useEffect(() => { api.styleMap().then(setPoints).catch((e) => setErr(e.message)); }, []);
+
+  async function go<T>(fn: () => Promise<T>) {
+    setBusy(true); setErr(null);
+    try { return await fn(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  }
+  async function click(e: React.MouseEvent<SVGSVGElement>) {
+    const r = svg.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width * 100 - PAD) / S, y = ((e.clientY - r.top) / r.height * 100 - PAD) / S;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    setMark([x, y]);
+    const res = await go(() => api.fromMap(x, y));
+    if (res) onResult({ glyphs: res.glyphs, source: "точка карты стилей", chars: LATIN + CYRILLIC,
+      note: "Смесь стилей: " + res.mix.map((m) => `${m.name} ${Math.round(m.w * 100)}%`).join(", ") + "." });
+  }
+  async function random() {
+    const seed = Math.floor(Math.random() * 1e9);
+    const res = await go(() => api.random(seed, temp));
+    if (res) onResult({ glyphs: res.glyphs, source: `случайный стиль ${seed}`, chars: LATIN + CYRILLIC,
+      note: "Такого шрифта нет: вектор стиля взят из распределения стилей обучающих шрифтов." });
+  }
+  return (
+    <section className="panel" id="style-map">
+      <h2>Карта стилей</h2>
+      <p className="hint">Каждая точка — тестовый шрифт, положение — его вектор стиля, сжатый до двух измерений (t-SNE). Похожие шрифты оказываются рядом, хотя категорий модель не знала. Щелчок по карте смешивает стили трёх ближайших шрифтов и рисует весь алфавит.</p>
+      <div className="map-wrap">
+        <svg ref={svg} className="style-map" viewBox="0 0 100 100" onClick={click} role="img" aria-label="Карта стилей тестовых шрифтов">
+          {points.map((p) => (
+            <circle key={p.id} cx={PAD + p.x * S} cy={PAD + p.y * S} r={hover?.id === p.id ? 1.8 : 1.2} fill={CAT_COLOR[p.category] ?? "#888"}
+              onMouseEnter={() => setHover(p)} onMouseLeave={() => setHover(null)}><title>{p.name}</title></circle>
+          ))}
+          {mark && <path d={`M${PAD + mark[0] * S - 2},${PAD + mark[1] * S}h4M${PAD + mark[0] * S},${PAD + mark[1] * S - 2}v4`} stroke="currentColor" strokeWidth={0.6} />}
+        </svg>
+        <div className="map-side">
+          <ul className="legend">{Object.entries(CAT_COLOR).map(([k, c]) => <li key={k}><span style={{ background: c }} />{CATEGORY[k]}</li>)}</ul>
+          <p className="hint">{hover ? `${hover.name} · ${CATEGORY[hover.category] ?? hover.category}` : "Наведите на точку, чтобы увидеть шрифт."}</p>
+          <label>Разнообразие случайного стиля: {temp.toFixed(1).replace(".", ",")}
+            <input type="range" min={0.3} max={1.5} step={0.1} value={temp} onChange={(e) => setTemp(+e.target.value)} />
+          </label>
+          <button className="primary" disabled={busy} onClick={random}>{busy ? "Генерация…" : "Придумать шрифт"}</button>
+          {err && <p className="error">{err}</p>}
+        </div>
+      </div>
+    </section>
   );
 }
 

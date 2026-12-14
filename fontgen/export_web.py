@@ -1,6 +1,6 @@
 """Экспорт ресурсов статического веб-демо (GitHub Pages): ONNX-модели, тестовые шрифты, статистика предобработки.
 
-Запуск:  python -m fontgen.export_web [--model checkpoints/vaegan/best.pt] [--out web/public/assets]
+Запуск:  python -m fontgen.export_web [--model checkpoints/cvae_base/best.pt] [--out web/public/assets]
 Энкодер всегда получает 5 слотов образцов и маску (реальное K = числу единиц в маске).
 """
 
@@ -105,6 +105,47 @@ def export_models(ckpt: Path, out: Path) -> dict:
     assert worst < 1e-3, f"ONNX расходится с PyTorch: {worst}"
     return {"checkpoint": str(ckpt.relative_to(PROJECT_ROOT)) if ckpt.is_relative_to(PROJECT_ROOT) else ckpt.name,
             "z_dim": m.z_dim, "max_abs_diff": worst, "epoch": ck.get("epoch")}
+
+
+@torch.no_grad()
+def style_vectors(m: FontCVAE, images: np.ndarray, font_ids: np.ndarray, batch: int = 256) -> np.ndarray:
+    """μ энкодера по образцам A H O R S для каждого шрифта → [n, z_dim]."""
+    rid = ids(EVAL_REFS)
+    mus = []
+    for i in range(0, len(font_ids), batch):
+        r = torch.from_numpy(images[font_ids[i:i + batch]][:, rid].astype(np.float32) / 255)[:, :, None]
+        mus.append(m.encode(r, torch.tensor([rid] * len(r)))[0].numpy())
+    return np.concatenate(mus)
+
+
+def tsne_2d(x: np.ndarray, seed: int = 0) -> np.ndarray:
+    """Двумерная карта (t-SNE), нормированная в [0, 1] по большей стороне."""
+    from sklearn.manifold import TSNE
+
+    e = TSNE(n_components=2, init="pca", random_state=seed, perplexity=min(30, (len(x) - 1) // 3)).fit_transform(x)
+    e = e - e.min(0)
+    return e / e.max()
+
+
+def export_style(ckpt: Path, out: Path) -> dict:
+    """Карта стилей для веб-демо: μ тестовых шрифтов и их t-SNE-координаты; распределение стилей обучающих
+    шрифтов (среднее и множитель Холецкого ковариации) — для генерации «несуществующих» шрифтов."""
+    ck = load_checkpoint(ckpt)
+    m = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False)).eval()
+    m.load_state_dict(ck["state_dict"])
+    images, mask, df = load_arrays()
+    ok = ~df.is_extra.astype(bool) & mask[np.ix_(df.font_id, ids(EVAL_REFS))].all(1)
+    train = df[ok & (df.split == "train")].font_id.to_numpy()
+    test = df[ok & (df.split == "test")].sort_values("family").font_id.to_numpy()
+    mu_tr, mu_te = style_vectors(m, images, train), style_vectors(m, images, test)
+    cov = np.cov(mu_tr.T) + 1e-4 * np.eye(mu_tr.shape[1])
+    xy = tsne_2d(mu_te)
+    r4 = lambda a: np.round(a.astype(float), 4).tolist()  # noqa: E731
+    data = {"prior": {"n_fonts": int(len(train)), "mean": r4(mu_tr.mean(0)), "chol": r4(np.linalg.cholesky(cov))},
+            "fonts": [{"id": int(f), "x": round(float(p[0]), 4), "y": round(float(p[1]), 4), "mu": r4(mu)}
+                      for f, p, mu in zip(test, xy, mu_te)]}
+    (out / "style.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    return {"style_map_fonts": len(test), "style_prior_fonts": int(len(train))}
 
 
 def export_fonts(out: Path) -> int:
@@ -221,12 +262,14 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    ckpt = Path(a.model) if a.model else next(p for p in (CKPT_ROOT / "vaegan" / "best.pt", CKPT_ROOT / "cvae_base" / "best.pt")
-                                               if p.exists())
+    # модель демо — условный VAE с плавной бинаризацией (на ней же построен слепой тест 79996b66);
+    # VAE-GAN устойчивого выигрыша не дал (reports/REPORT.md §4.3)
+    ckpt = Path(a.model) if a.model else CKPT_ROOT / "cvae_base" / "best.pt"
     info = export_models(ckpt.resolve(), out)
     info["sharpen_k"] = SHARPEN_K
     info["fonts"] = export_fonts(out)
     info["blind_pairs"] = export_blind(ckpt.resolve(), out)
+    info.update(export_style(ckpt.resolve(), out))
     (out / "glyph_stats.json").write_text(json.dumps(glyph_stats()), encoding="utf-8")
     (out / "model.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(info, ensure_ascii=False))

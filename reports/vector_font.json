@@ -1,0 +1,24 @@
+{
+  "gen": {
+    "glyphs": 1342,
+    "iou_mean": 0.9266272538202005,
+    "iou_median": 0.9476260897565862,
+    "iou_p05": 0.8194978632478632,
+    "points_mean": 50.788375558867365
+  },
+  "real": {
+    "glyphs": 1461,
+    "iou_mean": 0.9146965533567915,
+    "iou_median": 0.9521739130434783,
+    "iou_p05": 0.7684729064039408,
+    "points_mean": 46.18001368925393
+  },
+  "fonts": 24,
+  "model": "cvae_base",
+  "geometry": {
+    "baseline": 48.5,
+    "capTop": 14.5
+  },
+  "ttf_bytes_example": 17908,
+  "example_font": "Noto Sans Mono"
+}

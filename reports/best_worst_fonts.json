@@ -1,0 +1,258 @@
+{
+  "model": "cvae_base+sharp8",
+  "metric": "средний SSIM по 35 кириллическим буквам шрифта, K = 5, образцы AHORS (test)",
+  "report_list_vaegan_reproduced": true,
+  "n_fonts": 31,
+  "best": [
+    {
+      "font_id": 1216,
+      "family": "Sofia Sans Extra Condensed",
+      "ssim": 0.9188,
+      "char_acc": 0.9714
+    },
+    {
+      "font_id": 463,
+      "family": "Fira Mono",
+      "ssim": 0.9073,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 926,
+      "family": "Nunito Sans",
+      "ssim": 0.9064,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 928,
+      "family": "Nunito",
+      "ssim": 0.9014,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 910,
+      "family": "Noto Sans Mono",
+      "ssim": 0.9012,
+      "char_acc": 1.0
+    }
+  ],
+  "worst": [
+    {
+      "font_id": 1114,
+      "family": "Rubik Lines",
+      "ssim": 0.5666,
+      "char_acc": 0.2
+    },
+    {
+      "font_id": 570,
+      "family": "Great Vibes",
+      "ssim": 0.5812,
+      "char_acc": 0.3143
+    },
+    {
+      "font_id": 1130,
+      "family": "Rubik Vinyl",
+      "ssim": 0.616,
+      "char_acc": 0.9714
+    },
+    {
+      "font_id": 1135,
+      "family": "Rubik Maps",
+      "ssim": 0.6873,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 324,
+      "family": "Climate Crisis",
+      "ssim": 0.6976,
+      "char_acc": 0.9143
+    }
+  ],
+  "all": [
+    {
+      "font_id": 1216,
+      "family": "Sofia Sans Extra Condensed",
+      "ssim": 0.9188,
+      "char_acc": 0.9714
+    },
+    {
+      "font_id": 463,
+      "family": "Fira Mono",
+      "ssim": 0.9073,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 926,
+      "family": "Nunito Sans",
+      "ssim": 0.9064,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 928,
+      "family": "Nunito",
+      "ssim": 0.9014,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 910,
+      "family": "Noto Sans Mono",
+      "ssim": 0.9012,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 911,
+      "family": "Noto Serif",
+      "ssim": 0.9004,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 527,
+      "family": "Gidole",
+      "ssim": 0.8981,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 840,
+      "family": "Moderustic",
+      "ssim": 0.891,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 1160,
+      "family": "Scada",
+      "ssim": 0.8733,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 1255,
+      "family": "Strong",
+      "ssim": 0.872,
+      "char_acc": 0.9714
+    },
+    {
+      "font_id": 380,
+      "family": "Didact Gothic",
+      "ssim": 0.8689,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 822,
+      "family": "Merriweather",
+      "ssim": 0.8681,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 954,
+      "family": "Overpass Mono",
+      "ssim": 0.8643,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 913,
+      "family": "Noto Serif Display",
+      "ssim": 0.8641,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 1303,
+      "family": "Tinos",
+      "ssim": 0.8573,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 1194,
+      "family": "Handjet",
+      "ssim": 0.8571,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 16,
+      "family": "Roboto Slab",
+      "ssim": 0.8565,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 894,
+      "family": "News Cycle",
+      "ssim": 0.852,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 553,
+      "family": "Google Sans",
+      "ssim": 0.847,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 101,
+      "family": "Amatic SC",
+      "ssim": 0.8252,
+      "char_acc": 0.2571
+    },
+    {
+      "font_id": 349,
+      "family": "Cormorant SC",
+      "ssim": 0.8161,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 351,
+      "family": "Cormorant",
+      "ssim": 0.8106,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 891,
+      "family": "Nevermind",
+      "ssim": 0.8087,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 89,
+      "family": "Alumni Sans Collegiate One",
+      "ssim": 0.8004,
+      "char_acc": 0.7429
+    },
+    {
+      "font_id": 1316,
+      "family": "Tuffy",
+      "ssim": 0.7679,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 856,
+      "family": "Monomakh",
+      "ssim": 0.7349,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 324,
+      "family": "Climate Crisis",
+      "ssim": 0.6976,
+      "char_acc": 0.9143
+    },
+    {
+      "font_id": 1135,
+      "family": "Rubik Maps",
+      "ssim": 0.6873,
+      "char_acc": 1.0
+    },
+    {
+      "font_id": 1130,
+      "family": "Rubik Vinyl",
+      "ssim": 0.616,
+      "char_acc": 0.9714
+    },
+    {
+      "font_id": 570,
+      "family": "Great Vibes",
+      "ssim": 0.5812,
+      "char_acc": 0.3143
+    },
+    {
+      "font_id": 1114,
+      "family": "Rubik Lines",
+      "ssim": 0.5666,
+      "char_acc": 0.2
+    }
+  ]
+}

@@ -3,10 +3,13 @@
 import * as ort from "onnxruntime-web/wasm";
 import JSZip from "jszip";
 import { preprocessLetters, type GlyphStats, type Gray } from "./preprocess";
+import { vectorize } from "./vectorize";
+import { buildTTF } from "./ttf";
 
 export type Font = { id: number; name: string; category: string; has_cyrillic: boolean; preview: string };
 export type Target = "latin" | "cyrillic" | "all";
 export type Glyphs = Record<string, string>; // символ → data URL PNG (чёрный штрих на белом)
+export type StylePoint = { id: number; name: string; category: string; x: number; y: number };
 
 const BASE = import.meta.env.BASE_URL;
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -34,6 +37,16 @@ const getJson = async <T>(p: string): Promise<T> => {
 const retry = <T,>(p: Promise<T>, reset: () => void) => p.catch((e) => { reset(); throw e; });
 const meta = () => (fontsMeta ??= retry(getJson<{ fonts: FontMeta[] }>("fonts.json").then((j) => j.fonts), () => (fontsMeta = null)));
 const glyphStats = () => (stats ??= retry(getJson<GlyphStats>("glyph_stats.json"), () => (stats = null)));
+type StyleData = { prior: { n_fonts: number; mean: number[]; chol: number[][] }; fonts: { id: number; x: number; y: number; mu: number[] }[] };
+let style: Promise<StyleData> | null = null;
+const styleData = () => (style ??= retry(getJson<StyleData>("style.json"), () => (style = null)));
+
+/** Генератор N(0, 1) с зерном (mulberry32 + Бокс — Мюллер): одно зерно — один и тот же «случайный» шрифт. */
+function gaussian(seed: number): () => number {
+  let a = seed >>> 0;
+  const u = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u());
+}
 
 export function loadModels(onProgress?: (msg: string) => void) {
   sessions ??= (async () => {
@@ -185,7 +198,9 @@ export const api = {
     const chars = TARGETS[target];
     const [gen] = await decode([mu], chars);
     const real = Object.fromEntries([...chars].map((c) => [c, f.mask[CHARSET.indexOf(c)] === "1" ? inkToUrl(a[CHARSET.indexOf(c)]) : null]));
-    return { glyphs: await toGlyphs(chars, gen), real, refs: letters.join("") };
+    // настоящие латинские буквы шрифта — чтобы файл шрифта содержал и латиницу, если генерируется только кириллица
+    const latin = Object.fromEntries([...LATIN].filter((c) => !chars.includes(c) && f.mask[CHARSET.indexOf(c)] === "1").map((c) => [c, inkToUrl(a[CHARSET.indexOf(c)])]));
+    return { glyphs: await toGlyphs(chars, gen), real, latin, refs: letters.join("") };
   },
 
   async fromImages(images: { char: string; data: string }[], target: Target) {
@@ -213,6 +228,46 @@ export const api = {
     const ts = Array.from({ length: steps }, (_, i) => i / (steps - 1));
     const out = await decode(ts.map((t) => slerp(za, zb, t)), ok);
     return { steps: ts, chars: ok, grid: await Promise.all(out.map((row) => toGlyphs(ok, row))) };
+  },
+
+  /** Карта стилей: тестовые шрифты на плоскости t-SNE векторов стиля. */
+  async styleMap(): Promise<StylePoint[]> {
+    const [st, m] = await Promise.all([styleData(), meta()]);
+    const byId = new Map(m.map((f) => [f.id, f]));
+    return st.fonts.map((f) => ({ id: f.id, x: f.x, y: f.y, name: byId.get(f.id)?.name ?? "", category: byId.get(f.id)?.category ?? "" }));
+  },
+
+  /** Точка карты → смесь стилей трёх ближайших шрифтов (веса обратно пропорциональны расстоянию) → весь алфавит. */
+  async fromMap(x: number, y: number) {
+    const [st, m] = await Promise.all([styleData(), meta()]);
+    const near = st.fonts.map((f) => ({ f, d: Math.hypot(f.x - x, f.y - y) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    const w = near.map((n) => 1 / Math.max(n.d, 1e-3) ** 2), sw = w.reduce((a, b) => a + b, 0);
+    const z = new Float32Array(near[0].f.mu.length);
+    near.forEach((n, k) => n.f.mu.forEach((v, i) => (z[i] += (w[k] / sw) * v)));
+    const [gen] = await decode([z], CHARSET);
+    return { glyphs: await toGlyphs(CHARSET, gen), mix: near.map((n, k) => ({ name: m.find((f) => f.id === n.f.id)?.name ?? "", w: w[k] / sw })) };
+  },
+
+  /** «Несуществующий» шрифт: z ~ N(μ̄, Σ) по стилям обучающих шрифтов; temperature сужает или расширяет разброс. */
+  async random(seed: number, temperature = 1) {
+    const { prior } = await styleData();
+    const g = gaussian(seed), eps = prior.mean.map(() => g());
+    const z = Float32Array.from(prior.mean, (mu, i) => mu + temperature * prior.chol[i].reduce((a, l, j) => (j <= i ? a + l * eps[j] : a), 0));
+    const [gen] = await decode([z], CHARSET);
+    return { glyphs: await toGlyphs(CHARSET, gen) };
+  },
+
+  /** Векторизует буквы и собирает установочный файл шрифта .ttf (только заглавные; строчные коды → те же глифы). */
+  async makeFont(glyphs: Glyphs, family: string): Promise<Blob> {
+    const st = await glyphStats();
+    const h = CHARSET.indexOf("H");
+    const geo = { baseline: st.bottom[h] + 0.5, capTop: st.top[h] + 0.5 };
+    const specs = [];
+    for (const [char, url] of Object.entries(glyphs)) {
+      const g = await toGray(url);
+      specs.push({ char, contours: vectorize(Array.from(g.data, (v) => 1 - v), { w: g.w, h: g.h }) });
+    }
+    return new Blob([buildTTF(family, specs, geo)], { type: "font/ttf" });
   },
 
   async renderText(glyphs: Glyphs, text: string): Promise<{ png: string }> {
