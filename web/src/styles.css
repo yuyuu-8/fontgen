@@ -70,3 +70,6 @@ figure img, .real { width: 100%; aspect-ratio: 1; background: #fff; border-radiu
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
 .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
 @media (max-width: 700px) { .map-wrap { grid-template-columns: 1fr; } }
+.sliders { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: end; margin: 6px 0 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+.sliders .hint { flex-basis: 100%; margin: 0; }
+.sliders label { min-width: 170px; }

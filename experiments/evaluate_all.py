@@ -31,7 +31,8 @@ REPORTS = PROJECT_ROOT / "reports"
 NAMES_RU = {"copy_twin": "копия двойника", "nearest_font": "ближайший шрифт", "cvae_base": "условный VAE",
             "vaegan": "VAE-GAN", "rbm": "RBM", "stroke_lstm_base": "LSTM по штрихам",
             "stroke_lstm_style": "LSTM по штрихам + z", "cvae_inject": "условный VAE + символ",
-            "cvae_base+sharp8": "VAE + бинаризация", "cvae_noextra": "VAE без доп. начертаний"}
+            "cvae_base+sharp8": "VAE + бинаризация", "cvae_noextra": "VAE без доп. начертаний",
+            "flow_refiner": "VAE + диффузия (flow matching)"}
 
 
 def load_generator(name: str, device):
@@ -44,6 +45,10 @@ def load_generator(name: str, device):
         return CopyTwinBaseline()
     if name == "nearest_font":
         return NearestFontBaseline()
+    if name.startswith("flow"):  # диффузионный доводчик поверх замороженного VAE
+        from fontgen.train_flow import load_refiner
+
+        return load_refiner(CKPT_ROOT / name / "best.pt", device)
     if name == "rbm":
         from fontgen.models.rbm import RBMGenerator
 

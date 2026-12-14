@@ -37,8 +37,11 @@ const getJson = async <T>(p: string): Promise<T> => {
 const retry = <T,>(p: Promise<T>, reset: () => void) => p.catch((e) => { reset(); throw e; });
 const meta = () => (fontsMeta ??= retry(getJson<{ fonts: FontMeta[] }>("fonts.json").then((j) => j.fonts), () => (fontsMeta = null)));
 const glyphStats = () => (stats ??= retry(getJson<GlyphStats>("glyph_stats.json"), () => (stats = null)));
-type StyleData = { prior: { n_fonts: number; mean: number[]; chol: number[][] }; fonts: { id: number; x: number; y: number; mu: number[] }[] };
+type StyleData = { prior: { n_fonts: number; mean: number[]; chol: number[][] }; directions: Record<string, number[]>; fonts: { id: number; x: number; y: number; mu: number[] }[] };
 let style: Promise<StyleData> | null = null;
+let current: Float32Array | null = null; // вектор стиля последнего результата — для ползунков
+let shown: Float32Array | null = null; // вектор стиля букв на экране (с учётом ползунков) — для диффузии
+let flowSession: Promise<ort.InferenceSession> | null = null;
 const styleData = () => (style ??= retry(getJson<StyleData>("style.json"), () => (style = null)));
 
 /** Генератор N(0, 1) с зерном (mulberry32 + Бокс — Мюллер): одно зерно — один и тот же «случайный» шрифт. */
@@ -195,6 +198,7 @@ export const api = {
     const a = await atlas(fontId);
     const ids = letters.map((c) => CHARSET.indexOf(c));
     const mu = await encode(ids.map((i) => a[i]), ids);
+    current = mu.slice(); shown = current;
     const chars = TARGETS[target];
     const [gen] = await decode([mu], chars);
     const real = Object.fromEntries([...chars].map((c) => [c, f.mask[CHARSET.indexOf(c)] === "1" ? inkToUrl(a[CHARSET.indexOf(c)]) : null]));
@@ -213,6 +217,7 @@ export const api = {
     }
     const glyphs = preprocessLetters(items, st).map((g) => Float32Array.from(g, (v) => v / 255));
     const mu = await encode(glyphs, items.map((i) => i.charId));
+    current = mu.slice(); shown = current;
     const chars = TARGETS[target];
     const [gen] = await decode([mu], chars);
     return { glyphs: await toGlyphs(chars, gen), preprocessed: Object.fromEntries(items.map((it, k) => [CHARSET[it.charId], inkToUrl(glyphs[k])])) };
@@ -244,6 +249,7 @@ export const api = {
     const w = near.map((n) => 1 / Math.max(n.d, 1e-3) ** 2), sw = w.reduce((a, b) => a + b, 0);
     const z = new Float32Array(near[0].f.mu.length);
     near.forEach((n, k) => n.f.mu.forEach((v, i) => (z[i] += (w[k] / sw) * v)));
+    current = z.slice(); shown = current;
     const [gen] = await decode([z], CHARSET);
     return { glyphs: await toGlyphs(CHARSET, gen), mix: near.map((n, k) => ({ name: m.find((f) => f.id === n.f.id)?.name ?? "", w: w[k] / sw })) };
   },
@@ -253,8 +259,52 @@ export const api = {
     const { prior } = await styleData();
     const g = gaussian(seed), eps = prior.mean.map(() => g());
     const z = Float32Array.from(prior.mean, (mu, i) => mu + temperature * prior.chol[i].reduce((a, l, j) => (j <= i ? a + l * eps[j] : a), 0));
+    current = z.slice(); shown = current;
     const [gen] = await decode([z], CHARSET);
     return { glyphs: await toGlyphs(CHARSET, gen) };
+  },
+
+  /** Ползунки стиля: z + Σ α·d по смысловым направлениям (жирность, засечки, рукописность) → те же буквы. */
+  async editStyle(alphas: Record<string, number>, chars: string) {
+    if (!current) throw new Error("сначала сгенерируйте алфавит");
+    const { directions } = await styleData();
+    const z = current.slice();
+    for (const [k, a] of Object.entries(alphas)) if (a && directions[k]) directions[k].forEach((v, i) => (z[i] += a * v));
+    const ok = [...chars].filter((c) => CHARSET.includes(c)).join("");
+    shown = z;
+    const [gen] = await decode([z], ok);
+    return { glyphs: await toGlyphs(ok, gen) };
+  },
+
+  /** Диффузионный доводчик (flow matching): из шума за steps шагов Эйлера — чёткие буквы. Условия — черновик VAE,
+   *  вектор стиля и номер символа. onStep вызывается после каждого шага с промежуточными буквами. */
+  async refine(chars: string, onStep?: (glyphs: Glyphs, step: number, steps: number) => void, seed = 0) {
+    if (!shown) throw new Error("сначала сгенерируйте алфавит");
+    const info = await getJson<{ flow?: { steps: number } }>("model.json");
+    const steps = info.flow?.steps ?? 8;
+    flowSession ??= retry(ort.InferenceSession.create(`${BASE}assets/flow.onnx`, { executionProviders: ["wasm"] }), () => (flowSession = null));
+    const sess = await flowSession;
+    const ok = [...chars].filter((c) => CHARSET.includes(c)).join("");
+    const n = ok.length, zd = shown.length;
+    const [draft] = await decode([shown], ok);
+    const d = new Float32Array(n * N);
+    draft.forEach((g, j) => d.set(g, j * N));
+    const z = new Float32Array(n * zd);
+    for (let j = 0; j < n; j++) z.set(shown, j * zd);
+    const ids = BigInt64Array.from([...ok], (c) => BigInt(CHARSET.indexOf(c)));
+    const g = gaussian(seed + 1);
+    const x = Float32Array.from({ length: n * N }, () => g());
+    const show = () => Object.fromEntries([...ok].map((c, j) => [c, inkToUrl(Float32Array.from(x.subarray(j * N, (j + 1) * N), (v) => Math.min(1, Math.max(0, (v + 1) / 2))))]));
+    for (let i = 0; i < steps; i++) {
+      const out = await sess.run({
+        x: new ort.Tensor("float32", x, [n, 1, 64, 64]), t: new ort.Tensor("float32", new Float32Array(n).fill(i / steps), [n]),
+        draft: new ort.Tensor("float32", d, [n, 1, 64, 64]), z: new ort.Tensor("float32", z, [n, zd]), char_ids: new ort.Tensor("int64", ids, [n]),
+      });
+      const v = out.v.data as Float32Array;
+      for (let k = 0; k < x.length; k++) x[k] += v[k] / steps;
+      onStep?.(show(), i + 1, steps);
+    }
+    return { glyphs: show() };
   },
 
   /** Векторизует буквы и собирает установочный файл шрифта .ttf (только заглавные; строчные коды → те же глифы). */

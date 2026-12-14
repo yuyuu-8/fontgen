@@ -40,6 +40,43 @@ class _Dec(torch.nn.Module):
         return torch.sigmoid(self.m.decoder(z, char_ids))
 
 
+class _FlowStep(torch.nn.Module):
+    """Один шаг диффузионного доводчика: скорость v(x, t | черновик, z, символ); черновик — в [0, 1]."""
+
+    def __init__(self, unet):
+        super().__init__()
+        self.unet = unet
+
+    def forward(self, x, t, draft, z, char_ids):
+        return self.unet(x, t, draft * 2 - 1, z, char_ids)
+
+
+def export_flow(ckpt: Path, out: Path) -> dict:
+    """flow.onnx — U-Net доводчика (flow matching); цикл Эйлера выполняется в браузере (engine.ts, refine)."""
+    import onnxruntime as ort
+
+    from fontgen.train_flow import load_refiner
+
+    fr = load_refiner(ckpt)
+    step = _FlowStep(fr.unet).eval()
+    n = 35
+    args = (torch.randn(n, 1, 64, 64), torch.rand(n), torch.rand(n, 1, 64, 64), torch.randn(n, fr.vae.z_dim),
+            torch.arange(26, 61))
+    names = ["x", "t", "draft", "z", "char_ids"]
+    dim = torch.export.Dim("n", min=1, max=128)
+    torch.onnx.export(step, args, out / "flow.onnx", input_names=names, output_names=["v"], dynamo=True,
+                      external_data=False, dynamic_shapes={k: {0: dim} for k in names})
+    strip_onnx_metadata(out / "flow.onnx")
+    sess = ort.InferenceSession(str(out / "flow.onnx"))
+    with torch.no_grad():
+        ref = step(*args).numpy()
+    got = sess.run(None, {k: v.numpy() for k, v in zip(names, args)})[0]
+    diff = float(np.abs(got - ref).max())
+    assert diff < 1e-3, f"ONNX доводчика расходится с PyTorch: {diff}"
+    return {"checkpoint": str(ckpt.relative_to(PROJECT_ROOT)) if ckpt.is_relative_to(PROJECT_ROOT) else ckpt.name,
+            "steps": fr.steps, "max_abs_diff": diff, "mb": round((out / "flow.onnx").stat().st_size / 1e6, 1)}
+
+
 def strip_onnx_metadata(path: Path) -> None:
     """Убирает из ONNX служебные метаданные экспорта (stack trace с абсолютными путями к исходникам, doc_string)."""
     import onnx
@@ -129,23 +166,31 @@ def tsne_2d(x: np.ndarray, seed: int = 0) -> np.ndarray:
 
 def export_style(ckpt: Path, out: Path) -> dict:
     """Карта стилей для веб-демо: μ тестовых шрифтов и их t-SNE-координаты; распределение стилей обучающих
-    шрифтов (среднее и множитель Холецкого ковариации) — для генерации «несуществующих» шрифтов."""
+    шрифтов (среднее и множитель Холецкого ковариации) — для генерации «несуществующих» шрифтов; смысловые
+    направления (жирность, засечки, рукописность) — для ползунков редактирования стиля."""
     ck = load_checkpoint(ckpt)
     m = FontCVAE(z_dim=ck["config"].get("z_dim", 128), inject_char=ck["config"].get("inject_char", False)).eval()
     m.load_state_dict(ck["state_dict"])
     images, mask, df = load_arrays()
-    ok = ~df.is_extra.astype(bool) & mask[np.ix_(df.font_id, ids(EVAL_REFS))].all(1)
-    train = df[ok & (df.split == "train")].font_id.to_numpy()
+    from fontgen.style_directions import compute_directions
+
+    has_refs = mask[np.ix_(df.font_id, ids(EVAL_REFS))].all(1)
+    ok = ~df.is_extra.astype(bool) & has_refs
+    tr_all = df[has_refs & (df.split == "train")].reset_index(drop=True)  # с доп. начертаниями — для жирности
+    mu_all = style_vectors(m, images, tr_all.font_id.to_numpy())
+    mu_tr = mu_all[~tr_all.is_extra.astype(bool).to_numpy()]
     test = df[ok & (df.split == "test")].sort_values("family").font_id.to_numpy()
-    mu_tr, mu_te = style_vectors(m, images, train), style_vectors(m, images, test)
+    mu_te = style_vectors(m, images, test)
+    dirs, _ = compute_directions(mu_all, tr_all)
     cov = np.cov(mu_tr.T) + 1e-4 * np.eye(mu_tr.shape[1])
     xy = tsne_2d(mu_te)
     r4 = lambda a: np.round(a.astype(float), 4).tolist()  # noqa: E731
-    data = {"prior": {"n_fonts": int(len(train)), "mean": r4(mu_tr.mean(0)), "chol": r4(np.linalg.cholesky(cov))},
+    data = {"prior": {"n_fonts": int(len(mu_tr)), "mean": r4(mu_tr.mean(0)), "chol": r4(np.linalg.cholesky(cov))},
+            "directions": {k: r4(v) for k, v in dirs.items() if k != "monospace"},  # моноширинность не работает
             "fonts": [{"id": int(f), "x": round(float(p[0]), 4), "y": round(float(p[1]), 4), "mu": r4(mu)}
                       for f, p, mu in zip(test, xy, mu_te)]}
     (out / "style.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
-    return {"style_map_fonts": len(test), "style_prior_fonts": int(len(train))}
+    return {"style_map_fonts": len(test), "style_prior_fonts": int(len(mu_tr))}
 
 
 def export_fonts(out: Path) -> int:
@@ -270,6 +315,9 @@ def main() -> None:
     info["fonts"] = export_fonts(out)
     info["blind_pairs"] = export_blind(ckpt.resolve(), out)
     info.update(export_style(ckpt.resolve(), out))
+    flow = CKPT_ROOT / "flow_refiner" / "best.pt"
+    if flow.exists():  # диффузионный доводчик — необязательная часть демо
+        info["flow"] = export_flow(flow.resolve(), out)
     (out / "glyph_stats.json").write_text(json.dumps(glyph_stats()), encoding="utf-8")
     (out / "model.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(info, ensure_ascii=False))

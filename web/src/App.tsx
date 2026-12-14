@@ -10,7 +10,8 @@ const CATEGORY: Record<string, string> = {
 };
 
 type Upload = { id: number; char: string; data: string };
-type Result = { glyphs: Glyphs; real?: Record<string, string | null>; latin?: Glyphs; source: string; chars?: string; note?: string };
+type Result = { glyphs: Glyphs; real?: Record<string, string | null>; latin?: Glyphs; source: string; chars?: string; note?: string; base?: Glyphs };
+const SLIDERS: [string, string, number, number][] = [["weight", "Жирность", -1, 1.5], ["serif", "Засечки", -1, 1.5], ["handwriting", "Рукописность", -1, 1.5]];
 const CAT_COLOR: Record<string, string> = { SERIF: "#2a5bd7", SANS_SERIF: "#1a9e77", DISPLAY: "#e07b00", HANDWRITING: "#c2185b", MONOSPACE: "#7b3fb5" };
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [flowStep, setFlowStep] = useState<string | null>(null);
 
   const [status, setStatus] = useState<string>("");
   useEffect(() => {
@@ -46,6 +48,7 @@ export default function App() {
   }
 
   async function generate() {
+    setFlowStep(null);
     if (mode === "font" && fontId !== null) {
       const r = await run(() => api.fromFont(fontId, refs, target));
       if (r) { setResult({ glyphs: r.glyphs, real: r.real, latin: r.latin, source: fonts.find((f) => f.id === fontId)?.name ?? "", chars: TARGET_CHARS[target] }); setPreprocessed(null); }
@@ -86,8 +89,19 @@ export default function App() {
     if (blob) save(blob, `${family.replace(/ /g, "-")}.ttf`);
   }
 
+  async function refine() {
+    if (!result) return;
+    setFlowStep("загрузка диффузионной модели (≈13 МБ)…");
+    const r = await run(() => api.refine(chars, (g, i, n) => {
+      setFlowStep(`шаг ${i} из ${n}`);
+      setResult((cur) => (cur ? { ...cur, base: cur.base ?? cur.glyphs, glyphs: { ...cur.glyphs, ...g } } : cur));
+    }));
+    setFlowStep(r ? "готово: буквы дорисованы диффузией" : null);
+  }
+
   function showResult(r: Result) {
     setResult(r);
+    setFlowStep(null);
     setPreprocessed(null);
     requestAnimationFrame(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
@@ -143,15 +157,18 @@ export default function App() {
           <div className="row between">
             <h2>Алфавит: {result.source}</h2>
             <div className="row tight">
+              <button disabled={busy} onClick={refine} title="Диффузионная модель (flow matching) дорисовывает чёткие буквы из шума по черновику VAE">Дорисовать диффузией</button>
               <button className="primary" disabled={busy} onClick={downloadFont}>Скачать шрифт .ttf</button>
               <button disabled={busy} onClick={download}>PNG архивом</button>
             </div>
           </div>
           {result.note && <p className="hint">{result.note}</p>}
+          {flowStep && <p className="hint" role="status">Диффузия: {flowStep}</p>}
           {result.latin && Object.keys(result.latin).length > 0 && <p className="hint">В файл шрифта добавятся и настоящие латинские буквы этого шрифта.</p>}
           {preprocessed && (
             <div className="prep"><span>Как модель видит ваши буквы:</span>{Object.entries(preprocessed).map(([c, b]) => <img key={c} src={png(b)} alt={c} title={c} />)}</div>
           )}
+          <StyleSliders key={result.source + (result.note ?? "")} chars={chars} onGlyphs={(g) => { setFlowStep(null); setResult((r) => (r ? { ...r, base: r.base ?? r.glyphs, glyphs: g ?? r.base ?? r.glyphs } : r)); }} />
           <div className="grid">
             {chars.split("").map((c) => (
               <figure key={c}>
@@ -243,6 +260,34 @@ function Uploader({ uploads, setUploads }: { uploads: Upload[]; setUploads: (u: 
           <button onClick={clear}>Очистить</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function StyleSliders({ chars, onGlyphs }: { chars: string; onGlyphs: (g: Glyphs | null) => void }) {
+  const [alpha, setAlpha] = useState<Record<string, number>>({ weight: 0, serif: 0, handwriting: 0 });
+  const [err, setErr] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  function change(k: string, v: number) {
+    const next = { ...alpha, [k]: v };
+    setAlpha(next);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(async () => {
+      setErr(null);
+      if (Object.values(next).every((x) => x === 0)) { onGlyphs(null); return; }
+      try { onGlyphs((await api.editStyle(next, chars)).glyphs); } catch (e) { setErr((e as Error).message); }
+    }, 120);
+  }
+  return (
+    <div className="sliders">
+      <span className="hint">Редактирование стиля (сдвиг вектора стиля вдоль направлений, найденных по обучающим шрифтам):</span>
+      {SLIDERS.map(([k, label, lo, hi]) => (
+        <label key={k}>{label}: {alpha[k] > 0 ? "+" : ""}{alpha[k].toFixed(1).replace(".", ",")}
+          <input type="range" min={lo} max={hi} step={0.1} value={alpha[k]} onChange={(e) => change(k, +e.target.value)} />
+        </label>
+      ))}
+      <button onClick={() => { setAlpha({ weight: 0, serif: 0, handwriting: 0 }); onGlyphs(null); }}>Сбросить</button>
+      {err && <p className="error">{err}</p>}
     </div>
   );
 }

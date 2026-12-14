@@ -71,6 +71,7 @@ cd data/raw/fonts && git sparse-checkout init --no-cone \
 | Шумоподавляющий автокодировщик | `.venv/bin/python -m fontgen.train_dae configs/dae.yaml` |
 | Условный VAE (центральная модель) | `.venv/bin/python -m fontgen.train_cvae configs/cvae_base.yaml` |
 | VAE-GAN | `.venv/bin/python -m fontgen.train_vaegan configs/vaegan.yaml` |
+| Диффузионный доводчик (flow matching, ≈ 75 мин на Apple M5) | `.venv/bin/python -m fontgen.train_flow configs/flow.yaml` |
 | Хопфилд, RBM | `.venv/bin/python experiments/hopfield.py`, `experiments/rbm.py` |
 | Аппроксимация контура, карта Кохонена | `experiments/contour.py`, `experiments/som.py` |
 | LSTM по штрихам (прогноз и генерация) | `experiments/stroke_forecast.py`, `experiments/stroke_generate.py` |
@@ -104,6 +105,9 @@ cd data/raw/fonts && git sparse-checkout init --no-cone \
 .venv/bin/python -m experiments.best_worst_fonts    # 5 лучших и 5 худших шрифтов → reports/figures/best_worst_fonts.png
 .venv/bin/python -m experiments.style_map           # пространство стилей: категории, карта, случайные шрифты
 .venv/bin/python -m experiments.vector_font         # файл .ttf: векторизация против растра (IoU, FreeType)
+.venv/bin/python -m experiments.style_directions    # ползунки стиля: жирность, засечки, рукописность, моноширинность
+.venv/bin/python -m experiments.evaluate_all --models flow_refiner   # диффузионный доводчик в общей оценке
+.venv/bin/python -m experiments.flow_figures        # сравнение с VAE, путь «шум → буква», доля серых пикселей
 ```
 
 ## Инференс из Python
@@ -137,6 +141,11 @@ out = model.complete_alphabet(refs, torch.tensor([ids("AHORS")]), ids(CYRILLIC))
 - **карта стилей**: 150 тестовых шрифтов на плоскости t-SNE их векторов стиля; щелчок по карте
   смешивает стили трёх ближайших шрифтов, «Придумать шрифт» рисует несуществующий шрифт из
   распределения стилей обучающих шрифтов;
+- **дорисовать буквы диффузией**: небольшой U-Net (flow matching, как в Stable Diffusion 3) за 8 шагов
+  превращает шум в чёткую букву по размытому черновику VAE, вектору стиля и номеру символа; буквы
+  проявляются из шума прямо на странице (модель ≈ 13 МБ грузится по кнопке);
+- **ползунки стиля** «жирность», «засечки», «рукописность» — сдвиг вектора стиля вдоль смысловых
+  направлений, найденных по обучающим шрифтам (жирность — по парам «обычное/жирное начертание» одного семейства);
 - пройти ползунком интерполяцию между двумя шрифтами;
 - пройти слепой тест переноса стиля (`#blind`).
 
