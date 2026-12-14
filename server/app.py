@@ -35,10 +35,10 @@ def _default_model_path() -> Path:
     env = os.environ.get("FONTGEN_MODEL")
     if env:
         return Path(env)
-    for p in (CKPT_ROOT / "vaegan" / "best.pt", CKPT_ROOT / "cvae_base" / "best.pt"):
+    for p in (CKPT_ROOT / "cvae_base" / "best.pt", CKPT_ROOT / "vaegan" / "best.pt"):
         if p.exists():
             return p
-    raise RuntimeError("нет чекпойнта генератора (checkpoints/vaegan или checkpoints/cvae_base)")
+    raise RuntimeError("нет чекпойнта генератора (checkpoints/cvae_base или checkpoints/vaegan)")
 
 
 class State:

@@ -18,7 +18,6 @@ from PIL import Image
 from fontgen.data.charsets import CHARSET, EVAL_REFS, ids
 from fontgen.data.loaders import load_arrays
 from fontgen.models.cvae import FontCVAE
-from fontgen.postprocess import sharpen
 from fontgen.preprocess import glyph_stats
 from fontgen.utils import CKPT_ROOT, PROJECT_ROOT, load_checkpoint
 
@@ -41,6 +40,39 @@ class _Dec(torch.nn.Module):
         return torch.sigmoid(self.m.decoder(z, char_ids))
 
 
+def strip_onnx_metadata(path: Path) -> None:
+    """Убирает из ONNX служебные метаданные экспорта (stack trace с абсолютными путями к исходникам, doc_string)."""
+    import onnx
+
+    model = onnx.load(str(path))
+
+    def clean(graph) -> None:
+        graph.doc_string = ""
+        del graph.metadata_props[:]
+        for node in graph.node:
+            node.doc_string = ""
+            del node.metadata_props[:]
+            for attr in node.attribute:
+                if attr.g is not None and attr.HasField("g"):
+                    clean(attr.g)
+                for g in attr.graphs:
+                    clean(g)
+        for v in list(graph.input) + list(graph.output) + list(graph.value_info) + list(graph.initializer):
+            v.doc_string = ""
+            if hasattr(v, "metadata_props"):
+                del v.metadata_props[:]
+
+    model.doc_string = ""
+    del model.metadata_props[:]
+    clean(model.graph)
+    for fn in model.functions:
+        fn.doc_string = ""
+        for node in fn.node:
+            node.doc_string = ""
+            del node.metadata_props[:]
+    onnx.save(model, str(path))
+
+
 def export_models(ckpt: Path, out: Path) -> dict:
     import onnxruntime as ort
 
@@ -57,6 +89,8 @@ def export_models(ckpt: Path, out: Path) -> dict:
     torch.onnx.export(_Dec(m), (torch.randn(35, m.z_dim), torch.arange(26, 61)), out / "decoder.onnx",
                       input_names=["z", "char_ids"], output_names=["img"],
                       dynamic_shapes={"z": {0: n}, "char_ids": {0: n}}, dynamo=True, external_data=False)
+    for name in ("encoder.onnx", "decoder.onnx"):
+        strip_onnx_metadata(out / name)
     # проверка совпадения с PyTorch
     se, sd = ort.InferenceSession(str(out / "encoder.onnx")), ort.InferenceSession(str(out / "decoder.onnx"))
     worst = 0.0

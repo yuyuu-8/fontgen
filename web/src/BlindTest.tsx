@@ -38,6 +38,7 @@ export default function BlindTest() {
       <header>
         <h1>Тест: какая буква из этого шрифта?</h1>
         <p className="lead">Сверху — несколько латинских букв одного шрифта. Ниже — две кириллические буквы, нарисованные в разных шрифтах. Выберите ту, что <b>из того же шрифта</b>, что и буквы сверху. Обращайте внимание на толщину, засечки, контраст и пропорции. Если не уверены — выбирайте наугад.</p>
+        <p className="hint">Сбор ответов завершён: тест прошли 11 человек, в среднем они выбирали «свою» букву в 82% случаев (<a href="https://github.com/yuyuu-8/fontgen/blob/main/reports/REPORT.md#результаты-слепого-теста">итоги в отчёте</a>). Пройти тест можно для себя.</p>
       </header>
       {!done ? (
         <section className="panel blind">
@@ -56,7 +57,7 @@ export default function BlindTest() {
       ) : (
         <section className="panel">
           <h2>Готово: верно {correct} из {pairs.length} ({Math.round((100 * correct) / pairs.length)}%)</h2>
-          <p className="hint">50% — угадывание; чем выше, тем лучше видно, что буква нарисована в стиле этого шрифта. Отправьте эту строку автору теста:</p>
+          <p className="hint">50% — угадывание; чем выше, тем лучше видно, что буква нарисована в стиле этого шрифта. Участники исследования в среднем набрали 82%. Строка результата:</p>
           <pre className="result">{result}</pre>
           <div className="row">
             <button className="primary" onClick={() => navigator.clipboard.writeText(result).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Скопировано" : "Скопировать"}</button>

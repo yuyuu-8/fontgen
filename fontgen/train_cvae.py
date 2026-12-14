@@ -126,7 +126,6 @@ def run(cfg: dict) -> dict:
              count_params(model), len(ds_tr.fonts), len(ds_tr.family_groups), len(ds_va), device,
              json.dumps({k: v for k, v in cfg.items() if not k.startswith("_")}, ensure_ascii=False, default=str))
 
-    total_steps = cfg["epochs"] * cfg["steps_per_epoch"]
     anneal = cfg["kl_anneal_epochs"] * cfg["steps_per_epoch"]
     ep = start_ep - 1
     for ep in range(start_ep, cfg["epochs"] + 1):
@@ -151,7 +150,8 @@ def run(cfg: dict) -> dict:
         log.info("эпоха %d/%d β=%.2f: train loss %.2f recon %.2f KL %.1f | val recon %.2f KL %.1f ELBO/T %.2f | "
                  "активных z %d | %.0f с", ep, cfg["epochs"], beta, sums[0] / n, sums[1] / n, sums[2] / n, v_recon,
                  v_kl, v_loss, active, time.time() - t0)
-        # ранняя остановка по val — только после окончания KL-отжига (до него ELBO несопоставима)
+        # best.pt — эпоха с лучшей val ELBO (в том числе во время KL-отжига);
+        # ранняя остановка — только после окончания отжига (до него ELBO несопоставима)
         improved = v_loss < best
         if improved:
             best, best_ep = v_loss, ep

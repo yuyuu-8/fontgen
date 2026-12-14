@@ -5,12 +5,13 @@ description = "Генерация недостающих букв шрифта �
 requires-python = ">=3.11"
 dependencies = [
   "torch>=2.2", "torchvision", "numpy", "pandas", "pillow", "fonttools",
-  "scikit-learn", "scikit-image", "matplotlib", "pyyaml", "tqdm",
+  "scikit-learn", "scikit-image", "scipy", "matplotlib", "pyyaml", "tqdm",
 ]
 
 [project.optional-dependencies]
 server = ["fastapi", "uvicorn", "python-multipart"]
 dev = ["pytest", "ruff", "httpx"]
+web = ["onnx", "onnxscript", "onnxruntime"]  # экспорт модели в ONNX для веб-демо
 
 [build-system]
 requires = ["setuptools>=68"]
