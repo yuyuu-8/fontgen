@@ -1,0 +1,17 @@
+{
+  "checkpoint": "checkpoints/cvae_base/best.pt",
+  "z_dim": 128,
+  "max_abs_diff": 1.3113021850585938e-06,
+  "epoch": 36,
+  "sharpen_k": 8.0,
+  "fonts": 150,
+  "blind_pairs": 30,
+  "style_map_fonts": 150,
+  "style_prior_fonts": 1116,
+  "flow": {
+    "checkpoint": "checkpoints/flow_refiner/best.pt",
+    "steps": 8,
+    "max_abs_diff": 3.147125244140625e-05,
+    "mb": 13.0
+  }
+}
